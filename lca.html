@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Velamar Seafoods: seafood life cycle (demo)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+:root{--bg:#0b1310;--card:rgba(255,255,255,.035);--cardb:rgba(255,255,255,.09);--ink:#eef4f1;--mut:#93a49d;--faint:#5f6f68;--accent:#16b67a;--shrimp:#ff6f61;--salmon:#ffb03a;--cf:#B23A2E;}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1100px 620px at 78% -8%,rgba(22,182,122,.16),transparent 60%),radial-gradient(900px 520px at 8% 6%,rgba(255,111,97,.12),transparent 55%),var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1220px;margin:0 auto;padding:22px 26px 60px;}
+.topbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-bottom:6px;}
+.brand{font-weight:900;letter-spacing:.5px;color:var(--cf);font-size:15px;}
+.brand b{color:var(--ink);font-weight:800;}
+h1{font-size:30px;font-weight:900;letter-spacing:-.5px;margin:14px 0 4px;}
+.sub{color:var(--mut);font-size:14px;max-width:760px;line-height:1.5;}
+.tag{display:inline-flex;gap:7px;align-items:center;font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--cardb);padding:5px 11px;border-radius:999px;}
+.toggle{display:inline-flex;background:var(--card);border:1px solid var(--cardb);border-radius:999px;padding:4px;gap:2px;margin-left:auto;}
+.toggle button{border:0;background:transparent;color:var(--mut);font-weight:700;font-size:13.5px;padding:8px 16px;border-radius:999px;cursor:pointer;transition:.18s;display:flex;align-items:center;gap:7px;}
+.toggle button.on{color:#08120e;}
+.toggle button.on.shrimp{background:var(--shrimp);}
+.toggle button.on.salmon{background:var(--salmon);}
+.grid{display:grid;gap:16px;}
+.card{background:var(--card);border:1px solid var(--cardb);border-radius:18px;padding:20px 22px;}
+.card h3{margin:0 0 3px;font-size:15px;font-weight:800;letter-spacing:.2px;}
+.card .hint{color:var(--faint);font-size:12.5px;margin:0 0 14px;line-height:1.45;}
+.faceoff{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin-top:20px;}
+.sp{border-radius:18px;padding:20px 22px;border:1px solid var(--cardb);position:relative;overflow:hidden;transition:.25s;}
+.sp.shrimp{background:linear-gradient(160deg,rgba(255,111,97,.16),rgba(255,111,97,.03));}
+.sp.salmon{background:linear-gradient(160deg,rgba(255,176,58,.15),rgba(255,176,58,.03));}
+.sp.dim{opacity:.42;filter:saturate(.6);}
+.sp .row1{display:flex;align-items:center;gap:12px;}
+.sp .emoji{font-size:34px;line-height:1;}
+.sp .nm{font-weight:900;font-size:19px;}
+.sp .origin{color:var(--mut);font-size:12px;margin-top:2px;}
+.big{font-size:46px;font-weight:900;letter-spacing:-1.5px;margin:14px 0 0;line-height:1;}
+.big span{font-size:15px;font-weight:700;color:var(--mut);letter-spacing:0;margin-left:6px;}
+.dots{display:flex;flex-wrap:wrap;gap:5px;margin:16px 0 4px;max-width:260px;}
+.dot{width:11px;height:11px;border-radius:50%;transform:scale(0);animation:pop .4s forwards;}
+@keyframes pop{to{transform:scale(1)}}
+.spmeta{display:flex;gap:22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--cardb);}
+.spmeta div{font-size:12px;color:var(--mut);}
+.spmeta b{display:block;color:var(--ink);font-size:18px;font-weight:800;letter-spacing:-.3px;}
+.vs{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-width:96px;}
+.vs .ratio{font-size:30px;font-weight:900;color:var(--shrimp);letter-spacing:-1px;}
+.vs .rlab{font-size:11px;color:var(--mut);text-align:center;line-height:1.35;max-width:100px;}
+.vs .dv{width:1px;flex:1;background:linear-gradient(var(--cardb),transparent);}
+.journey{padding:0;overflow:hidden;}
+.jhead{display:flex;align-items:center;gap:12px;padding:18px 22px 8px;flex-wrap:wrap;}
+.jhead h3{margin:0;font-size:15px;font-weight:800;}
+.jhead .cap{color:var(--mut);font-size:13px;margin-left:auto;transition:.2s;min-height:18px;max-width:52%;text-align:right;}
+.jscene{position:relative;width:100%;background:linear-gradient(180deg,#0a1a22 0%,#0a1712 55%,#081b16 100%);}
+#scene{display:block;width:100%;height:auto;}
+.jctrl{display:flex;align-items:center;gap:14px;padding:14px 22px 20px;flex-wrap:wrap;}
+.jbtn{border:0;border-radius:999px;font-weight:800;font-size:13px;cursor:pointer;padding:9px 18px;background:var(--accent);color:#04120c;display:inline-flex;align-items:center;gap:7px;transition:.15s;}
+.jbtn:hover{filter:brightness(1.1);}
+.jbtn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--cardb);}
+.scrub{flex:1;min-width:180px;-webkit-appearance:none;appearance:none;height:6px;border-radius:999px;background:rgba(255,255,255,.12);outline:none;cursor:pointer;}
+.scrub::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #04120c;cursor:pointer;}
+.scrub::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);border:2px solid #04120c;cursor:pointer;}
+.jmeter{display:flex;align-items:center;gap:10px;font-weight:800;font-size:14px;white-space:nowrap;}
+.jmeter .mnum{font-size:20px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;min-width:52px;text-align:right;}
+.jmeter .munit{color:var(--mut);font-weight:600;font-size:12px;}
+.jbar{width:120px;height:8px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden;}
+.jbar i{display:block;height:100%;width:0;border-radius:999px;transition:width .12s linear;}
+.two{grid-template-columns:1fr 1fr;}
+.chart{width:100%;height:320px;}
+.insights{grid-template-columns:1fr 1fr;}
+.ins{background:var(--card);border:1px solid var(--cardb);border-left:3px solid var(--accent);border-radius:12px;padding:15px 17px;}
+.ins h4{margin:0 0 6px;font-size:14px;font-weight:800;}
+.ins p{margin:0;color:var(--mut);font-size:13px;line-height:1.55;}
+.foot{margin-top:26px;color:var(--faint);font-size:12px;line-height:1.6;border-top:1px solid var(--cardb);padding-top:16px;}
+.foot a{color:var(--accent);text-decoration:none;}
+.foot a:hover{text-decoration:underline;}
+.sectitle{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--faint);font-weight:800;margin:34px 2px 2px;}
+@media(max-width:880px){.faceoff{grid-template-columns:1fr}.vs{flex-direction:row;min-width:0;padding:8px 0}.vs .dv{display:none}.two,.insights{grid-template-columns:1fr}.jhead .cap{max-width:100%;text-align:left}}
+.home{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink);text-decoration:none;background:var(--card);border:1px solid var(--cardb);padding:6px 13px;border-radius:999px;transition:.15s;}.home:hover{background:var(--accent);color:#04120c;border-color:transparent;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">VELAMAR&nbsp;SEAFOODS <b>· Carbon Desk</b></div>
+    <a class="home" href="index.html" target="_top" title="Back to dashboard">⌂ Home</a>
+    <div class="tag">Product-level LCA · invented 3-year average</div>
+    <div class="toggle" id="tg">
+      <button class="on shrimp" data-sp="shrimp">Shrimp</button>
+      <button data-sp="salmon">Salmon</button>
+    </div>
+  </div>
+  <h1>The carbon life of our seafood</h1>
+  <p class="sub">Every kilo of shrimp or salmon carries a footprint long before it reaches a customer — grown in ponds or pens, fed, and processed. This traces that footprint from farm to processing gate, using invented 3-year volumes for Velamar Seafoods by origin and product form.</p>
+  <div class="faceoff">
+    <div class="sp shrimp" id="sp-shrimp">
+      <div class="row1"><div class="emoji"></div><div><div class="nm">Farmed Shrimp</div><div class="origin">Vietnam · Indonesia · Ecuador +2</div></div></div>
+      <div class="big" id="ci-shrimp">0.0<span>kg CO₂e / kg product</span></div>
+      <div class="dots" id="dots-shrimp"></div>
+      <div class="spmeta"><div>Volume (3-yr avg)<b id="vol-shrimp">0 kt</b></div><div>Total emissions<b id="em-shrimp">0 t</b></div></div>
+    </div>
+    <div class="vs"><div class="dv"></div><div class="ratio" id="ratio">0×</div><div class="rlab">shrimp is this much more carbon-intense than salmon</div><div class="dv"></div></div>
+    <div class="sp salmon" id="sp-salmon">
+      <div class="row1"><div class="emoji"></div><div><div class="nm">Farmed Salmon</div><div class="origin">Norway · Chile · Scotland</div></div></div>
+      <div class="big" id="ci-salmon">0.0<span>kg CO₂e / kg product</span></div>
+      <div class="dots" id="dots-salmon"></div>
+      <div class="spmeta"><div>Volume (3-yr avg)<b id="vol-salmon">0 kt</b></div><div>Total emissions<b id="em-salmon">0 t</b></div></div>
+    </div>
+  </div>
+  <div class="sectitle">The carbon journey — press play</div>
+  <div class="card journey" style="margin-top:6px">
+    <div class="jhead"><h3 id="jtitle">Follow one kilo of shrimp from farm to gate</h3><div class="cap" id="cap">Press play to watch the footprint build up, stage by stage.</div></div>
+    <div class="jscene"><svg id="scene" viewBox="0 0 1160 300" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="jctrl">
+      <button class="jbtn" id="play">▶&nbsp; Play</button>
+      <button class="jbtn ghost" id="replay">↻&nbsp; Replay</button>
+      <input type="range" class="scrub" id="scrub" min="0" max="1000" value="0"/>
+      <div class="jmeter"><div class="jbar"><i id="mfill"></i></div><span class="mnum" id="mval">0.0</span><span class="munit">kg CO₂e/kg</span></div>
+    </div>
+  </div>
+  <div class="sectitle">Where the footprint comes from</div>
+  <div class="card" style="margin-top:6px">
+    <h3>Life-cycle build-up · kg CO₂e per kg of product</h3>
+    <p class="hint">Same scale for both species. Bar length is total intensity; each colour is a life-cycle stage. Shrimp's bar is dominated by the <b>grow-out pond</b>, salmon's by <b>feed</b>.</p>
+    <div id="stageflow"></div>
+    <div id="stagelegend" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:12.5px;color:var(--mut)"></div>
+  </div>
+  <div class="sectitle" id="detailhead">Shrimp — detail</div>
+  <div class="grid two" style="margin-top:6px">
+    <div class="card"><h3>Emissions by origin</h3><p class="hint">Bars = total tCO₂e (3-yr avg). Label = intensity (kg/kg). Bigger + higher = work on first.</p><div class="chart" id="c_origin"></div></div>
+    <div class="card"><h3>Intensity by product form</h3><p class="hint">More processing means lower yield — more live animal behind each shipped kilo, so higher carbon per kg.</p><div class="chart" id="c_form"></div></div>
+  </div>
+  <div class="grid" style="margin-top:16px"><div class="card"><h3>Three-year trend</h3><p class="hint">Bars = annual emissions (tCO₂e). Line = carbon intensity (kg/kg). Intensity is steady — swings are volume, not efficiency.</p><div class="chart" id="c_trend" style="height:300px"></div></div></div>
+  <div class="sectitle">What this tells us</div>
+  <div class="grid insights" id="insights" style="margin-top:6px"></div>
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const D={"meta":{"basis":"3-year average, invented volumes","combined3yr":123846,"boundary":"Cradle-to-processing-gate (farm inputs, on-farm energy, primary processing). Excludes downstream transport and retail.","efSources":"Illustrative factors chosen for this demo, in the general range of published aquaculture studies. Not for reporting."},"shrimp":{"byCountry":{"Vietnam":{"vol":4302.1,"emis":40440,"ci":9.4},"Indonesia":{"vol":3143.6,"emis":27349,"ci":8.7},"Ecuador":{"vol":2832.4,"emis":20393,"ci":7.2},"Thailand":{"vol":1533.3,"emis":12420,"ci":8.1},"Others":{"vol":443.3,"emis":3945,"ci":8.9}},"byForm":{"PD":{"vol":3431.3,"ci":8.9,"emis":30548},"PTO":{"vol":2941.1,"ci":8.56,"emis":25184},"HLSO":{"vol":3063.7,"ci":8.27,"emis":25330},"Cooked":{"vol":1715.7,"ci":9.09,"emis":15601},"HON":{"vol":1102.9,"ci":7.13,"emis":7869}},"stages":{"farm_prod":6.98,"pond":0.71,"proc":0.84},"vol":12255,"emis":104547,"ci":8.53,"trend":{"years":["2023","2024","2025"],"vol":[11029,13235,12500],"emis":[96945,111703,104500],"ci":[8.79,8.44,8.36]},"band":{"lo":7.5,"hi":9.8},"stageLabels":{"farm_prod":"Farm-gate (grow-out)","pond":"Pond energy add-on","proc":"Primary processing"},"color":"#ff7a59","emoji":"","yields":{"HON":0.96,"HLSO":0.63,"PTO":0.57,"PD":0.51,"Cooked":0.48}},"salmon":{"byCountry":{"Norway":{"vol":2643.9,"emis":11633,"ci":4.4},"Chile":{"vol":913.4,"emis":5115,"ci":5.6},"Scotland":{"vol":500.1,"emis":2551,"ci":5.1}},"byForm":{"HOG":{"vol":2840.2,"ci":4.59,"emis":13023},"Fillet":{"vol":811.5,"ci":5.14,"emis":4168},"Portion":{"vol":405.7,"ci":5.23,"emis":2122}},"stages":{"feed":3.16,"nonfeed":1.41,"proc":0.19},"vol":4057,"emis":19299,"ci":4.76,"trend":{"years":["2023","2024","2025"],"vol":[3652,4382,4139],"emis":[17749,20858,19288],"ci":[4.86,4.76,4.66]},"band":{"lo":4.2,"hi":5.5},"stageLabels":{"feed":"Feed production","nonfeed":"Farm (non-feed: energy, smolt)","proc":"Primary processing"},"color":"#f2a65a","emoji":"","yields":{"HOG":0.83,"Fillet":0.6,"Portion":0.57}},"insights":[{"t":"Shrimp carries more carbon than salmon","d":"8.5 vs 4.8 kg CO2e per kg of product. Most of the gap comes from the farm stage."},{"t":"For salmon, watch the feed","d":"Feed is 3.2 of 4.8 kg/kg (66%)."},{"t":"For shrimp, watch the grow-out pond","d":"Farm-gate is 7.0 of 8.5 kg/kg (82%)."},{"t":"Origin mix is a lever","d":"Vietnam is the largest shrimp origin at 9.4 kg/kg; Ecuador is the lowest at 7.2 kg/kg."},{"t":"More processing, more carbon per kg","d":"Peeled shrimp (PD) is 8.9 vs shell-on (HLSO) 8.3, because a lower yield needs more live shrimp."}]};
+const SP={shrimp:'#ff6f61',salmon:'#ffb03a'};
+let cur='shrimp';
+const fmt=n=>n.toLocaleString('en-US');
+const kt=n=>(n/1000).toFixed(1)+' kt';
+function dots(id,ci,col){const n=Math.round(ci/0.5),el=document.getElementById(id);el.innerHTML='';for(let i=0;i<n;i++){const d=document.createElement('div');d.className='dot';d.style.background=col;d.style.opacity=(0.45+0.55*(i+1)/n).toFixed(2);d.style.animationDelay=(i*28)+'ms';el.appendChild(d);}}
+function faceoff(){document.getElementById('ci-shrimp').innerHTML=D.shrimp.ci.toFixed(1)+'<span>kg CO₂e / kg product</span>';document.getElementById('ci-salmon').innerHTML=D.salmon.ci.toFixed(1)+'<span>kg CO₂e / kg product</span>';document.getElementById('vol-shrimp').textContent=kt(D.shrimp.vol);document.getElementById('vol-salmon').textContent=kt(D.salmon.vol);document.getElementById('em-shrimp').textContent=fmt(D.shrimp.emis)+' t';document.getElementById('em-salmon').textContent=fmt(D.salmon.emis)+' t';document.getElementById('ratio').textContent=(D.shrimp.ci/D.salmon.ci).toFixed(1)+'×';dots('dots-shrimp',D.shrimp.ci,SP.shrimp);dots('dots-salmon',D.salmon.ci,SP.salmon);}
+const STAGECOL={farm_prod:'#e0553f',pond:'#ff8a7d',proc_sh:'#7a2d22',feed:'#f5a623',nonfeed:'#ffc76a',proc_sa:'#8a5a10'};
+function stageflow(){const max=Math.max(D.shrimp.ci,D.salmon.ci);const defs={shrimp:[['farm_prod',STAGECOL.farm_prod],['pond',STAGECOL.pond],['proc',STAGECOL.proc_sh]],salmon:[['feed',STAGECOL.feed],['nonfeed',STAGECOL.nonfeed],['proc',STAGECOL.proc_sa]]};const host=document.getElementById('stageflow');host.innerHTML='';['shrimp','salmon'].forEach(sp=>{const line=document.createElement('div');line.style.cssText='display:flex;align-items:center;gap:12px;margin:0 0 12px';const lab=document.createElement('div');lab.style.cssText='width:96px;font-weight:800;font-size:13px';lab.innerHTML=(sp==='shrimp'?'':'')+' '+sp[0].toUpperCase()+sp.slice(1);const wrap=document.createElement('div');wrap.style.flex='1';const bar=document.createElement('div');bar.style.cssText='display:flex;height:44px;border-radius:10px;overflow:hidden;border:1px solid var(--cardb);background:#0a1512;width:'+(100*D[sp].ci/max)+'%';defs[sp].forEach(([k,col])=>{const v=D[sp].stages[k];const seg=document.createElement('div');seg.style.cssText='display:flex;align-items:center;justify-content:center;color:#0a120e;font-weight:800;font-size:12.5px;overflow:hidden;white-space:nowrap;transition:width .8s cubic-bezier(.4,0,.2,1);background:'+col+';width:0%';seg.title=D[sp].stageLabels[k]+': '+v.toFixed(2)+' kg/kg';seg.dataset.pct=(100*v/D[sp].ci);seg.textContent=(v/D[sp].ci>0.10)?v.toFixed(1):'';bar.appendChild(seg);});const tot=document.createElement('div');tot.style.cssText='font-weight:900;font-size:15px;margin-left:12px;color:'+SP[sp];tot.textContent=D[sp].ci.toFixed(1);wrap.appendChild(bar);line.appendChild(lab);line.appendChild(wrap);line.appendChild(tot);host.appendChild(line);requestAnimationFrame(()=>setTimeout(()=>{[...bar.children].forEach(s=>s.style.width=s.dataset.pct+'%');},80));});document.getElementById('stagelegend').innerHTML=[['Feed / grow-out','#e0553f'],['Pond / non-feed add-on','#ff8a7d'],['Processing','#7a2d22']].map(([t,c])=>`<span style="display:inline-flex;align-items:center;gap:7px"><i style="width:12px;height:12px;border-radius:3px;background:${c}"></i>${t}</span>`).join('')+`<span style="color:var(--faint)">· shrimp in reds · salmon in ambers · hover a segment for exact kg</span>`;}
+const axis={axisLine:{lineStyle:{color:'rgba(255,255,255,.15)'}},axisLabel:{color:'#93a49d'},splitLine:{lineStyle:{color:'rgba(255,255,255,.05)'}}};
+const tip={backgroundColor:'#0f1a16',borderColor:'rgba(255,255,255,.12)',textStyle:{color:'#eef4f1'}};
+let co=echarts.init(document.getElementById('c_origin')),cf=echarts.init(document.getElementById('c_form')),ct=echarts.init(document.getElementById('c_trend'));
+function drawOrigin(){const d=D[cur].byCountry,ks=Object.keys(d);co.setOption({backgroundColor:'transparent',animationDuration:700,tooltip:{...tip,trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const c=p[0].name;return `<b>${c}</b><br>Emissions: ${fmt(d[c].emis)} t<br>Volume: ${d[c].vol.toLocaleString()} t<br>Intensity: ${d[c].ci} kg/kg`;}},grid:{left:8,right:56,top:16,bottom:8,containLabel:true},xAxis:{type:'value',name:'tCO₂e',...axis},yAxis:{type:'category',data:[...ks].reverse(),...axis,axisLabel:{color:'#cddbd5',fontWeight:600}},series:[{type:'bar',data:[...ks].reverse().map(k=>d[k].emis),itemStyle:{color:SP[cur],borderRadius:[0,5,5,0]},barWidth:'56%',label:{show:true,position:'right',color:'#93a49d',fontSize:11,formatter:p=>d[p.name].ci+' kg/kg'}}]},true);}
+function drawForm(){const d=D[cur].byForm,ks=Object.keys(d).filter(k=>d[k].vol>50).sort((a,b)=>d[b].ci-d[a].ci);cf.setOption({backgroundColor:'transparent',animationDuration:700,tooltip:{...tip,trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{const c=p[0].name;return `<b>${c}</b><br>Intensity: ${d[c].ci} kg/kg<br>Yield: ${((D[cur].yields[c]||0)*100).toFixed(0)}%<br>Volume: ${d[c].vol.toLocaleString()} t`;}},grid:{left:8,right:46,top:16,bottom:8,containLabel:true},xAxis:{type:'value',name:'kg CO₂e/kg',...axis},yAxis:{type:'category',data:[...ks].reverse(),...axis,axisLabel:{color:'#cddbd5',fontWeight:600}},series:[{type:'bar',data:[...ks].reverse().map(k=>d[k].ci),barWidth:'52%',itemStyle:{color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#3a1c16'},{offset:1,color:SP[cur]}]),borderRadius:[0,5,5,0]},label:{show:true,position:'right',color:'#cddbd5',fontSize:11,fontWeight:700,formatter:p=>p.value}}]},true);}
+function drawTrend(){const t=D[cur].trend;ct.setOption({backgroundColor:'transparent',animationDuration:700,tooltip:{...tip,trigger:'axis'},legend:{data:['Emissions (tCO₂e)','Intensity (kg/kg)'],textStyle:{color:'#93a49d'},top:0},grid:{left:8,right:10,top:36,bottom:8,containLabel:true},xAxis:{type:'category',data:t.years,...axis},yAxis:[{type:'value',name:'tCO₂e',...axis},{type:'value',name:'kg/kg',min:0,max:cur==='shrimp'?14:8,...axis,splitLine:{show:false}}],series:[{name:'Emissions (tCO₂e)',type:'bar',data:t.emis,barWidth:'42%',itemStyle:{color:SP[cur],opacity:.85,borderRadius:[5,5,0,0]}},{name:'Intensity (kg/kg)',type:'line',yAxisIndex:1,data:t.ci,smooth:true,symbolSize:9,lineStyle:{width:3,color:'#16b67a'},itemStyle:{color:'#16b67a'},label:{show:true,color:'#cddbd5',fontWeight:700,formatter:p=>p.value}}]},true);}
+function insights(){document.getElementById('insights').innerHTML=D.insights.map(i=>`<div class="ins"><h4>${i.t}</h4><p>${i.d}</p></div>`).join('');}
+function foot(){document.getElementById('foot').innerHTML=`<b style="color:#93a49d">Boundary:</b> ${D.meta.boundary}<br><b style="color:#93a49d">Method:</b> ${D.meta.efSources}<br><b style="color:#93a49d">Combined shrimp + salmon (3-yr avg):</b> ${fmt(D.meta.combined3yr)} tCO₂e. These are product-LCA (Scope 3, Cat 1) intensities — separate from the operational Scope 1–3 inventory. Demo with an invented company. All names and figures are made up. &nbsp;·&nbsp; <a href="inventory.html">GHG inventory dashboard</a> &nbsp;·&nbsp; <a href="routes.html">Transport route map</a>`;}
+const NS='http://www.w3.org/2000/svg';
+function EL(t,a){const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);return e;}
+const X0=70,X1=1090,PATHY=150,GROUND=214,JH=300;
+const STAGEDEF={shrimp:[{k:'farm_prod',label:'Grow-out pond',icon:'',col:'#e0553f',cap:'Grow-out ponds run aerators around the clock and lose feed to the water — this stage alone is ~82% of the shrimp footprint.'},{k:'pond',label:'Pond energy',icon:'',col:'#ff8a7d',cap:'Extra pumping and water exchange add a little more on top.'},{k:'proc',label:'Processing',icon:'',col:'#7a2d22',cap:'Peeling, freezing and packing at the plant adds about 0.8 kg.'}],salmon:[{k:'feed',label:'Feed',icon:'',col:'#f5a623',cap:'Growing and milling the fish-and-plant feed is the biggest slice — ~66% of the salmon footprint.'},{k:'nonfeed',label:'Sea-pen farm',icon:'',col:'#ffc76a',cap:'Sea-pen energy, smolt and day-to-day operations.'},{k:'proc',label:'Processing',icon:'',col:'#8a5a10',cap:'Gutting and packing — barely a rounding error here.'}]};
+let J={t:0,playing:false,loop:true,raf:0,last:0,stages:[],cum:[],total:0,puffG:null,trav:null,lastPuff:0};
+const DUR=9000;
+function buildJourney(){const svg=document.getElementById('scene');svg.innerHTML='';const col=SP[cur];J.stages=STAGEDEF[cur].map(d=>({...d,kg:D[cur].stages[d.k]}));J.cum=[];let c=0;J.stages.forEach(s=>{J.cum.push(c);c+=s.kg;});J.total=c;document.getElementById('jtitle').innerHTML=D[cur].emoji+' Follow one kilo of '+cur+' from farm to gate';document.getElementById('mfill').style.background=col;document.getElementById('mval').textContent='0.0';document.getElementById('mfill').style.width='0%';document.getElementById('scrub').value=0;document.getElementById('cap').textContent='Press play to watch the footprint build up, stage by stage.';const zoneW=(X1-X0)/J.stages.length;svg.appendChild(EL('rect',{x:0,y:GROUND,width:1160,height:JH-GROUND,fill:'rgba(30,120,120,.16)'}));svg.appendChild(EL('line',{x1:0,y1:GROUND,x2:1160,y2:GROUND,stroke:'rgba(255,255,255,.10)','stroke-width':1}));J.stages.forEach((s,i)=>{const zx=X0+i*zoneW;if(i%2)svg.appendChild(EL('rect',{x:zx,y:0,width:zoneW,height:JH,fill:'rgba(255,255,255,.02)'}));if(i>0)svg.appendChild(EL('line',{x1:zx,y1:20,x2:zx,y2:JH-14,stroke:'rgba(255,255,255,.07)','stroke-width':1,'stroke-dasharray':'3 6'}));let lab=EL('text',{x:zx+zoneW/2,y:36,'text-anchor':'middle',fill:'#cddbd5','font-size':15,'font-weight':800});lab.textContent=s.label;svg.appendChild(lab);let kg=EL('text',{x:zx+zoneW/2,y:58,'text-anchor':'middle',fill:s.col,'font-size':13,'font-weight':800});kg.textContent='+'+s.kg.toFixed(s.kg<1?2:1)+' kg';svg.appendChild(kg);let ic=EL('text',{x:zx+zoneW/2,y:GROUND-8,'text-anchor':'middle','font-size':46,opacity:.5});ic.textContent=s.icon;svg.appendChild(ic);const h=Math.max(6,110*s.kg/J.total);svg.appendChild(EL('rect',{x:zx+zoneW/2-48,y:GROUND-24-h,width:14,height:h,rx:3,fill:s.col,opacity:.85}));});svg.appendChild(EL('line',{x1:X0,y1:PATHY,x2:X1,y2:PATHY,stroke:'rgba(255,255,255,.18)','stroke-width':2,'stroke-dasharray':'2 8','stroke-linecap':'round'}));let st=EL('text',{x:X0-4,y:PATHY-22,'text-anchor':'middle','font-size':24});st.textContent='';svg.appendChild(st);let gt=EL('text',{x:X1+2,y:PATHY-20,'text-anchor':'middle','font-size':26});gt.textContent='';svg.appendChild(gt);let gl=EL('text',{x:X1+2,y:PATHY+26,'text-anchor':'middle',fill:'#93a49d','font-size':11,'font-weight':700});gl.textContent='processing gate';svg.appendChild(gl);J.puffG=EL('g',{});svg.appendChild(J.puffG);const trav=EL('g',{});trav.appendChild(EL('circle',{cx:0,cy:0,r:26,fill:col,opacity:.20}));trav.appendChild(EL('circle',{cx:0,cy:0,r:15,fill:col,opacity:.30}));let em=EL('text',{x:0,y:11,'text-anchor':'middle','font-size':34});em.textContent=D[cur].emoji;trav.appendChild(em);svg.appendChild(trav);J.trav=trav;J.t=0;J.lastPuff=0;renderFrame(0);}
+function valAt(t){const n=J.stages.length,p=t*n,i=Math.min(n-1,Math.floor(p)),u=p-i;return J.cum[i]+u*J.stages[i].kg;}
+function stageAt(t){const n=J.stages.length;return Math.min(n-1,Math.floor(t*n));}
+function renderFrame(t){const x=X0+t*(X1-X0),bob=Math.sin(t*40)*4;J.trav.setAttribute('transform','translate('+x+','+(PATHY+bob)+')');const v=valAt(t);document.getElementById('mval').textContent=v.toFixed(1);document.getElementById('mfill').style.width=(100*v/J.total)+'%';document.getElementById('scrub').value=Math.round(t*1000);document.getElementById('cap').textContent=J.stages[stageAt(t)].cap;}
+function spawnPuff(x,y,stage){const c=EL('circle',{cx:x+(Math.random()*16-8),cy:y,r:(3+Math.random()*4).toFixed(1),fill:stage.col,opacity:.7});c._life=1;c._vy=0.6+Math.random()*0.8;c._vx=(Math.random()-0.5)*0.6;J.puffG.appendChild(c);}
+function stepPuffs(){[...J.puffG.children].forEach(c=>{c._life-=0.018;if(c._life<=0){c.remove();return;}c.setAttribute('cy',parseFloat(c.getAttribute('cy'))-c._vy);c.setAttribute('cx',parseFloat(c.getAttribute('cx'))+c._vx);c.setAttribute('opacity',(c._life*0.7).toFixed(2));c.setAttribute('r',(parseFloat(c.getAttribute('r'))+0.15).toFixed(2));});}
+function tick(ts){if(!J.playing)return;if(!J.last)J.last=ts;const dt=ts-J.last;J.last=ts;J.t+=dt/DUR;if(J.t>=1){J.t=1;renderFrame(1);J.raf=requestAnimationFrame(fade);if(J.loop){setTimeout(()=>{if(J.loop){J.t=0;buildJourney();playJourney();}},1500);}else{J.playing=false;document.getElementById('play').innerHTML='↻&nbsp; Replay';}return;}renderFrame(J.t);const s=J.stages[stageAt(J.t)],rate=Math.min(1,s.kg/J.total*3.2);if(ts-J.lastPuff>60&&Math.random()<0.35+rate){const x=X0+J.t*(X1-X0),nP=1+Math.round(rate*4);for(let i=0;i<nP;i++)spawnPuff(x,PATHY-6,s);J.lastPuff=ts;}stepPuffs();J.raf=requestAnimationFrame(tick);}
+function fade(){stepPuffs();if(J.puffG&&J.puffG.children.length)J.raf=requestAnimationFrame(fade);}
+function playJourney(){if(J.t>=1){J.t=0;buildJourney();}J.loop=true;J.playing=true;J.last=0;document.getElementById('play').innerHTML='⏸&nbsp; Pause';cancelAnimationFrame(J.raf);J.raf=requestAnimationFrame(tick);}
+function pauseJourney(){J.playing=false;J.loop=false;document.getElementById('play').innerHTML='▶&nbsp; Play';}
+document.getElementById('play').addEventListener('click',()=>{J.playing?pauseJourney():playJourney();});
+document.getElementById('replay').addEventListener('click',()=>{J.t=0;buildJourney();playJourney();});
+document.getElementById('scrub').addEventListener('input',e=>{pauseJourney();J.t=(+e.target.value)/1000;renderFrame(J.t);});
+function setSpecies(sp){cur=sp;[...document.querySelectorAll('#tg button')].forEach(b=>{b.classList.toggle('on',b.dataset.sp===sp);b.classList.toggle('shrimp',b.dataset.sp==='shrimp');b.classList.toggle('salmon',b.dataset.sp==='salmon');});document.getElementById('sp-shrimp').classList.toggle('dim',sp!=='shrimp');document.getElementById('sp-salmon').classList.toggle('dim',sp!=='salmon');document.getElementById('detailhead').textContent=(sp==='shrimp'?'Shrimp':'Salmon')+' — detail';drawOrigin();drawForm();drawTrend();pauseJourney();buildJourney();}
+document.getElementById('tg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setSpecies(b.dataset.sp);});
+window.addEventListener('resize',()=>{co.resize();cf.resize();ct.resize();});
+faceoff();stageflow();insights();foot();setSpecies('shrimp');playJourney();
+</script>
+</body>
+</html>

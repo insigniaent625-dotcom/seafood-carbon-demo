@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Velamar Seafoods: emissions explorer (demo)</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js"></script>
+<style>
+:root{--bg:#f5f7f6;--card:#ffffff;--cardb:#e6eae8;--ink:#0f1a16;--mut:#5f6b65;--faint:#8a978f;--accent:#16b67a;--s1:#2f8f7a;--s2:#e0a32e;--s3:#B23A2E;--cf:#B23A2E;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 26px 60px;}
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;}
+.brand{font-weight:900;letter-spacing:.5px;color:var(--cf);font-size:15px;}.brand b{color:var(--ink);}
+.home{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800;color:var(--ink);text-decoration:none;background:#fff;border:1px solid var(--cardb);padding:6px 13px;border-radius:999px;transition:.15s;}.home:hover{background:var(--accent);color:#fff;border-color:transparent;}
+.yearseg{margin-left:auto;display:inline-flex;background:#fff;border:1px solid var(--cardb);border-radius:999px;padding:4px;gap:2px;}
+.yearseg button{border:0;background:transparent;color:var(--mut);font-weight:800;font-size:12.5px;padding:7px 15px;border-radius:999px;cursor:pointer;transition:.15s;}
+.yearseg button.on{background:var(--cf);color:#fff;}
+h1{font-size:27px;font-weight:900;letter-spacing:-.5px;margin:12px 0 4px;}
+.sub{color:var(--mut);font-size:13.5px;max-width:860px;line-height:1.55;}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-top:18px;}
+.kpi{background:var(--card);border:1px solid var(--cardb);border-radius:14px;padding:14px 16px;border-top:3px solid var(--accent);box-shadow:0 1px 2px rgba(0,0,0,.03);}
+.kpi:nth-child(2){border-top-color:var(--s1);}.kpi:nth-child(3){border-top-color:var(--s3);}.kpi:nth-child(4){border-top-color:var(--s2);}.kpi:nth-child(5){border-top-color:var(--cf);}
+.kpi .v{font-size:24px;font-weight:900;letter-spacing:-1px;font-variant-numeric:tabular-nums;}
+.kpi .k{font-size:10.5px;letter-spacing:.5px;text-transform:uppercase;color:var(--faint);font-weight:800;margin-top:2px;}
+.tabs{display:inline-flex;background:#fff;border:1px solid var(--cardb);border-radius:999px;padding:4px;gap:2px;margin-top:22px;flex-wrap:wrap;}
+.tabs button{border:0;background:transparent;color:var(--mut);font-weight:700;font-size:13px;padding:9px 17px;border-radius:999px;cursor:pointer;transition:.15s;}
+.tabs button.on{background:var(--accent);color:#fff;}
+.view{display:none;margin-top:16px;} .view.on{display:block;}
+.card{background:var(--card);border:1px solid var(--cardb);border-radius:18px;padding:18px 20px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.card h3{margin:0 0 2px;font-size:15px;font-weight:800;}
+.hint{color:var(--faint);font-size:12.5px;margin:0 0 12px;line-height:1.45;}
+.ec{width:100%;height:520px;}
+.seg{display:inline-flex;background:#f0f3f1;border:1px solid var(--cardb);border-radius:999px;padding:3px;gap:2px;margin-left:auto;}
+.seg button{border:0;background:transparent;color:var(--mut);font-weight:700;font-size:12px;padding:6px 13px;border-radius:999px;cursor:pointer;}
+.seg button.on{background:var(--ink);color:#fff;}
+.rowhead{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--mut);}
+.legend span{display:inline-flex;align-items:center;gap:7px;}.sw{width:12px;height:12px;border-radius:3px;}
+.foot{margin-top:24px;color:var(--faint);font-size:12px;border-top:1px solid var(--cardb);padding-top:14px;line-height:1.6;}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}.two{grid-template-columns:1fr}.ec{height:440px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="brand">VELAMAR&nbsp;SEAFOODS <b>· Carbon Desk</b></div>
+    <a class="home" href="index.html" target="_top" title="Back to dashboard">⌂ Home</a>
+    <div class="yearseg" id="yearseg"><button data-y="25">FY25 baseline</button><button class="on" data-y="26">FY26 · in-collection</button></div>
+  </div>
+  <h1>GHG Emissions Explorer</h1>
+  <p class="sub" id="sub"></p>
+  <div class="kpis" id="kpis"></div>
+
+  <div class="tabs" id="tabs">
+    <button class="on" data-t="breakdown">◧ Breakdown</button>
+    <button data-t="flow">⤳ Flow</button>
+    <button data-t="compare">▤ Compare entities</button>
+    <button data-t="sea">Seafood LCA</button>
+  </div>
+
+  <section class="view on" id="v-breakdown">
+    <div class="card">
+      <div class="rowhead"><div><h3>Every block, sized to scale</h3><p class="hint">Click a block to drill in (scope → category → entity → source).</p></div>
+        <div class="seg" id="modeSeg"><button class="on" data-m="tree">Treemap</button><button data-m="sun">Sunburst</button></div></div>
+      <div class="ec" id="c_break"></div>
+      <div class="legend"><span><i class="sw" style="background:var(--s1)"></i>Scope 1</span><span><i class="sw" style="background:var(--s2)"></i>Scope 2</span><span><i class="sw" style="background:var(--s3)"></i>Scope 3</span></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-flow">
+    <div class="card">
+      <div class="rowhead"><div><h3>Where the carbon flows</h3><p class="hint">Scope → category → entity. Ribbon width = tCO₂e.</p></div>
+        <div class="seg" id="freightSeg"><button class="on" data-f="all">Show everything</button><button data-f="excl">Set aside trading freight</button></div></div>
+      <div class="ec" id="c_flow" style="height:560px"></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-compare">
+    <div class="two">
+      <div class="card"><h3>Footprint by entity</h3><p class="hint">Total tCO₂e per reporting entity (log scale).</p><div class="ec" id="c_ent" style="height:440px"></div></div>
+      <div class="card"><h3>Scope mix by entity</h3><p class="hint">Share of each entity's footprint across Scope 1 / 2 / 3.</p><div class="ec" id="c_mix" style="height:440px"></div></div>
+    </div>
+  </section>
+
+  <section class="view" id="v-sea">
+    <div class="card"><h3>Shrimp footprint by origin</h3><p class="hint">Product-LCA emissions (tCO₂e) by sourcing country; label = carbon intensity (kg CO₂e/kg). (Latest LCA — shared across years.)</p><div class="ec" id="c_sea" style="height:480px"></div></div>
+  </section>
+
+  <div class="foot" id="foot"></div>
+</div>
+<script>
+const DATA={"y25":{"total":9964.1,"hierarchy":{"total":9964.1,"children":{"Scope 2":{"total":3315.0,"children":{"Purchased Electricity":{"total":3315.0,"children":{"Delta Plant":{"total":2774.6,"children":{"Grid electricity, Delta Plant":{"total":2774.6,"children":{}}}},"Delta Office":{"total":67.5,"children":{"Grid electricity, Delta Office":{"total":67.5,"children":{}}}},"Nordhaven":{"total":348.3,"children":{"Grid electricity, Nordhaven":{"total":348.3,"children":{}}}},"Head Office":{"total":95.9,"children":{"Grid electricity, Head Office":{"total":95.9,"children":{}}}},"Trading":{"total":28.7,"children":{"Grid electricity, Trading":{"total":28.7,"children":{}}}}}}}},"Scope 1":{"total":1246.8,"children":{"Stationary Combustion":{"total":417.0,"children":{"Delta Plant":{"total":376.0,"children":{"Boiler natural gas":{"total":285.1,"children":{}},"Standby generator diesel":{"total":90.9,"children":{}}}},"Nordhaven":{"total":41.0,"children":{"Warehouse heating gas":{"total":41.0,"children":{}}}}}},"Mobile Combustion":{"total":109.5,"children":{"Delta Plant":{"total":65.6,"children":{"Plant trucks diesel":{"total":65.6,"children":{}}}},"Nordhaven":{"total":43.9,"children":{"Delivery van diesel":{"total":43.9,"children":{}}}}}},"Refrigerants":{"total":720.3,"children":{"Delta Plant":{"total":671.4,"children":{"R404A top-up, blast freezers":{"total":671.4,"children":{}}}},"Nordhaven":{"total":49.0,"children":{"R134a top-up, cold rooms":{"total":49.0,"children":{}}}}}}}},"Scope 3":{"total":5402.3,"children":{"Cat 5 · Waste Generated in Operations":{"total":332.1,"children":{"Delta Plant":{"total":332.1,"children":{"Processing waste to landfill":{"total":332.1,"children":{}}}}}},"Cat 3 · Fuel and Energy Related Activities":{"total":513.6,"children":{"Delta Plant":{"total":443.9,"children":{"Upstream emissions of fuel and power":{"total":443.9,"children":{}}}},"Nordhaven":{"total":69.7,"children":{"Upstream emissions of fuel and power":{"total":69.7,"children":{}}}}}},"Cat 6 · Business Travel":{"total":160.0,"children":{"Head Office":{"total":160.0,"children":{"Business flights":{"total":160.0,"children":{}}}}}},"Cat 4 · Upstream Transportation & Distribution":{"total":2749.9,"children":{"Trading":{"total":2496.0,"children":{"Freight from Ecuador (spend-based estimate)":{"total":637.8,"children":{}},"Freight from Indonesia (spend-based estimate)":{"total":1254.3,"children":{}},"Freight from Thailand (spend-based estimate)":{"total":540.6,"children":{}},"Freight from Inland (spend-based estimate)":{"total":63.3,"children":{}}}},"Delta Plant":{"total":120.2,"children":{"Freight from Farms (spend-based estimate)":{"total":120.2,"children":{}}}},"Nordhaven":{"total":133.7,"children":{"Freight from Norway (spend-based estimate)":{"total":90.8,"children":{}},"Freight from Inland (spend-based estimate)":{"total":42.9,"children":{}}}}}},"Cat 9 · Downstream Transportation & Distribution":{"total":1646.7,"children":{"Trading":{"total":1016.2,"children":{"Freight to US (spend-based estimate)":{"total":906.4,"children":{}},"Freight to JP (spend-based estimate)":{"total":109.8,"children":{}}}},"Delta Plant":{"total":469.8,"children":{"Freight to Export (spend-based estimate)":{"total":340.1,"children":{}},"Freight to Domestic (spend-based estimate)":{"total":129.6,"children":{}}}},"Nordhaven":{"total":160.8,"children":{"Freight to EU (spend-based estimate)":{"total":160.8,"children":{}}}}}}}}}},"entityScope":{"Trading":{"Scope 1":0,"Scope 2":28.7,"Scope 3":3512.2,"total":3540.9},"Delta Plant":{"Scope 1":1112.9,"Scope 2":2774.6,"Scope 3":1366.0,"total":5253.6},"Delta Office":{"Scope 1":0,"Scope 2":67.5,"Scope 3":0,"total":67.5},"Nordhaven":{"Scope 1":133.8,"Scope 2":348.3,"Scope 3":364.1,"total":846.2},"Head Office":{"Scope 1":0,"Scope 2":95.9,"Scope 3":160.0,"total":256.0}},"shrimp":{"countries":[{"country":"Vietnam","volume_kg":4302100,"share":35.1,"combined_ef":9.4,"emissions_tco2e":40440},{"country":"Indonesia","volume_kg":3143600,"share":25.7,"combined_ef":8.7,"emissions_tco2e":27349},{"country":"Ecuador","volume_kg":2832400,"share":23.1,"combined_ef":7.2,"emissions_tco2e":20393},{"country":"Thailand","volume_kg":1533300,"share":12.5,"combined_ef":8.1,"emissions_tco2e":12420},{"country":"Others","volume_kg":443300,"share":3.6,"combined_ef":8.9,"emissions_tco2e":3945}]}},"y26":{"total":7668.7,"hierarchy":{"total":7668.7,"children":{"Scope 2":{"total":2876.6,"children":{"Purchased Electricity":{"total":2876.6,"children":{"Delta Plant":{"total":2411.2,"children":{"Grid electricity, Delta Plant":{"total":2411.2,"children":{}}}},"Delta Office":{"total":56.2,"children":{"Grid electricity, Delta Office":{"total":56.2,"children":{}}}},"Nordhaven":{"total":299.6,"children":{"Grid electricity, Nordhaven":{"total":299.6,"children":{}}}},"Head Office":{"total":85.3,"children":{"Grid electricity, Head Office":{"total":85.3,"children":{}}}},"Trading":{"total":24.3,"children":{"Grid electricity, Trading":{"total":24.3,"children":{}}}}}}}},"Scope 1":{"total":1042.8,"children":{"Stationary Combustion":{"total":364.1,"children":{"Delta Plant":{"total":325.9,"children":{"Boiler natural gas":{"total":249.2,"children":{}},"Standby generator diesel":{"total":76.7,"children":{}}}},"Nordhaven":{"total":38.2,"children":{"Warehouse heating gas":{"total":38.2,"children":{}}}}}},"Mobile Combustion":{"total":97.0,"children":{"Delta Plant":{"total":58.3,"children":{"Plant trucks diesel":{"total":58.3,"children":{}}}},"Nordhaven":{"total":38.7,"children":{"Delivery van diesel":{"total":38.7,"children":{}}}}}},"Refrigerants":{"total":581.7,"children":{"Delta Plant":{"total":534.3,"children":{"R404A top-up, blast freezers":{"total":534.3,"children":{}}}},"Nordhaven":{"total":47.4,"children":{"R134a top-up, cold rooms":{"total":47.4,"children":{}}}}}}}},"Scope 3":{"total":3749.4,"children":{"Cat 5 · Waste Generated in Operations":{"total":291.2,"children":{"Delta Plant":{"total":291.2,"children":{"Processing waste to landfill":{"total":291.2,"children":{}}}}}},"Cat 3 · Fuel and Energy Related Activities":{"total":445.7,"children":{"Delta Plant":{"total":385.8,"children":{"Upstream emissions of fuel and power":{"total":385.8,"children":{}}}},"Nordhaven":{"total":59.9,"children":{"Upstream emissions of fuel and power":{"total":59.9,"children":{}}}}}},"Cat 6 · Business Travel":{"total":139.6,"children":{"Head Office":{"total":139.6,"children":{"Business flights":{"total":139.6,"children":{}}}}}},"Cat 4 · Upstream Transportation & Distribution":{"total":1730.3,"children":{"Trading":{"total":1553.2,"children":{"Freight from Ecuador (distance-based)":{"total":368.1,"children":{}},"Freight from Indonesia (distance-based)":{"total":773.9,"children":{}},"Freight from Thailand (distance-based)":{"total":364.4,"children":{}},"Freight from Inland (distance-based)":{"total":46.7,"children":{}}}},"Delta Plant":{"total":84.0,"children":{"Freight from Farms (distance-based)":{"total":84.0,"children":{}}}},"Nordhaven":{"total":93.1,"children":{"Freight from Norway (distance-based)":{"total":68.4,"children":{}},"Freight from Inland (distance-based)":{"total":24.7,"children":{}}}}}},"Cat 9 · Downstream Transportation & Distribution":{"total":1142.5,"children":{"Trading":{"total":744.7,"children":{"Freight to US (distance-based)":{"total":675.7,"children":{}},"Freight to JP (distance-based)":{"total":69.0,"children":{}}}},"Delta Plant":{"total":284.0,"children":{"Freight to Export (distance-based)":{"total":198.6,"children":{}},"Freight to Domestic (distance-based)":{"total":85.4,"children":{}}}},"Nordhaven":{"total":113.8,"children":{"Freight to EU (distance-based)":{"total":113.8,"children":{}}}}}}}}}},"entityScope":{"Trading":{"Scope 1":0,"Scope 2":24.3,"Scope 3":2297.9,"total":2322.2},"Delta Plant":{"Scope 1":918.5,"Scope 2":2411.2,"Scope 3":1045.1,"total":4374.8},"Delta Office":{"Scope 1":0,"Scope 2":56.2,"Scope 3":0,"total":56.2},"Nordhaven":{"Scope 1":124.3,"Scope 2":299.6,"Scope 3":266.8,"total":690.7},"Head Office":{"Scope 1":0,"Scope 2":85.3,"Scope 3":139.6,"total":224.9}},"shrimp":{"countries":[{"country":"Vietnam","volume_kg":4302100,"share":35.1,"combined_ef":9.4,"emissions_tco2e":40440},{"country":"Indonesia","volume_kg":3143600,"share":25.7,"combined_ef":8.7,"emissions_tco2e":27349},{"country":"Ecuador","volume_kg":2832400,"share":23.1,"combined_ef":7.2,"emissions_tco2e":20393},{"country":"Thailand","volume_kg":1533300,"share":12.5,"combined_ef":8.1,"emissions_tco2e":12420},{"country":"Others","volume_kg":443300,"share":3.6,"combined_ef":8.9,"emissions_tco2e":3945}]}}};
+const SC={'Scope 1':'#2f8f7a','Scope 2':'#e0a32e','Scope 3':'#B23A2E'};
+const money=v=>v>=1000?(Math.round(v/1000)+'k'):Math.round(v);
+const rnd=v=>Math.round(v*10)/10;
+const charts={};let cur=26;
+function DY(){return DATA['y'+cur];}
+function chart(id){if(charts[id])return charts[id];var el=document.getElementById(id);if(!el||typeof echarts==='undefined')return null;charts[id]=echarts.init(el);return charts[id];}
+const TIP={backgroundColor:'#ffffff',borderColor:'#e6eae8',textStyle:{color:'#0f1a16'},extraCssText:'box-shadow:0 6px 22px -8px rgba(0,0,0,.25);'};
+const AX={axisLine:{lineStyle:{color:'rgba(0,0,0,.18)'}},axisLabel:{color:'#5f6b65'},splitLine:{lineStyle:{color:'rgba(0,0,0,.07)'}}};
+const CATLBL={color:'#0f1a16',fontWeight:600};
+
+function refreshHeader(){
+  var D=DY(),GT=D.total, s3o=D.hierarchy.children['Scope 3'], s3=s3o?s3o.total:0, s3cats=s3o?Object.keys(s3o.children).length:0;
+  var origins=(D.shrimp&&D.shrimp.countries)?D.shrimp.countries.length:0;
+  var cen=0; if(s3o){Object.values(s3o.children).forEach(cat=>{Object.entries(cat.children).forEach(([en,e])=>{if(/^trading$/i.test(en))cen+=e.total;});});}
+  document.getElementById('kpis').innerHTML=[
+    [Math.round(GT).toLocaleString(),'tCO₂e total'],
+    [Object.keys(D.entityScope).length,'entities'],
+    [(s3/GT*100).toFixed(1)+'%','Scope 3'],
+    [s3cats,'S3 categories'],
+    [origins,'shrimp origins']
+  ].map(k=>`<div class="kpi"><div class="v">${k[0]}</div><div class="k">${k[1]}</div></div>`).join('');
+  document.getElementById('sub').innerHTML= cur===25
+    ? 'Drill into the group footprint from every angle. FY25 baseline: <b>the trading arm\'s freight is ~'+(cen/GT*100).toFixed(0)+'% of the group</b> (spend-based).'
+    : 'FY26 in collection, rebuilt on distance-based (GLEC) transport. Trading freight is <b>~'+(cen/GT*100).toFixed(0)+'% of the group</b>. Part of the change from FY25 is the method, not a real reduction.';
+  document.getElementById('foot').innerHTML=(cur===25?'FY25 baseline · spend-based freight':'FY26 in collection · distance-based freight')+' · group total '+Math.round(GT).toLocaleString()+' tCO₂e. Demo with an invented company. All names and figures are made up.';
+}
+
+function toNode(name,obj,scope){var o={name:name,value:obj.total};var sc=scope||name;if(obj.children&&Object.keys(obj.children).length){o.children=Object.entries(obj.children).map(([k,v])=>toNode(k,v,sc));}if(SC[sc])o.itemStyle={color:SC[sc]};return o;}
+function treeData(){return Object.entries(DY().hierarchy.children).map(([k,v])=>toNode(k,v,k));}
+
+let mode='tree';
+function buildBreakdown(){var c=chart('c_break');if(!c)return;var data=treeData(),GT=DY().total;
+  if(mode==='tree'){
+    c.setOption({backgroundColor:'transparent',animationDuration:600,tooltip:{...TIP,formatter:i=>`<b>${i.name}</b><br>${Math.round(i.value).toLocaleString()} tCO₂e · ${(i.value/GT*100).toFixed(2)}%`},
+      series:[{type:'treemap',roam:false,nodeClick:'zoomToNode',leafDepth:2,width:'100%',height:'100%',top:6,bottom:32,
+        breadcrumb:{show:true,height:24,bottom:2,itemStyle:{color:'#eef2f0',borderColor:'#e6eae8',textStyle:{color:'#5f6b65'}}},
+        label:{show:true,color:'#ffffff',fontWeight:700,textShadowColor:'rgba(0,0,0,.35)',textShadowBlur:3,formatter:p=>p.value/GT>0.012?p.name+'\n'+money(p.value):''},
+        upperLabel:{show:true,height:22,color:'#ffffff',fontWeight:800},
+        levels:[{itemStyle:{gapWidth:3,borderColor:'#ffffff',borderWidth:3}},{itemStyle:{gapWidth:2,borderColorSaturation:.35,borderWidth:2}},{itemStyle:{gapWidth:1,borderColorSaturation:.45}}],
+        data:data}]},true);
+  }else{
+    c.setOption({backgroundColor:'transparent',animationDuration:700,tooltip:{...TIP,formatter:i=>`<b>${i.name}</b><br>${Math.round(i.value).toLocaleString()} tCO₂e · ${(i.value/GT*100).toFixed(2)}%`},
+      series:[{type:'sunburst',radius:['12%','96%'],center:['50%','50%'],data:data,emphasis:{focus:'ancestor'},
+        levels:[{},{r0:'12%',r:'46%',label:{rotate:'tangential',color:'#fff',fontWeight:800,minAngle:8}},{r0:'46%',r:'72%',label:{color:'#fff',minAngle:5}},{r0:'72%',r:'87%',label:{position:'outside',color:'#5f6b65',minAngle:4},itemStyle:{borderWidth:2,borderColor:'#fff'}},{r0:'87%',r:'91%',itemStyle:{borderWidth:1,borderColor:'#fff'},label:{show:false}}],
+        itemStyle:{borderColor:'#fff',borderWidth:1}}]},true);
+  }
+  c.resize();
+}
+document.getElementById('modeSeg').addEventListener('click',e=>{var b=e.target.closest('button');if(!b)return;mode=b.dataset.m;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));buildBreakdown();});
+
+let freight='all';
+function sankeyFromHierarchy(excl){var H=DY().hierarchy,nodes=[],links=[],seen={};
+  function add(n,col){if(!seen[n]){seen[n]=1;nodes.push({name:n,itemStyle:{color:col}});}}
+  Object.entries(H.children).forEach(([sc,scO])=>{var col=SC[sc]||'#9aa6a0';
+    Object.entries(scO.children).forEach(([cat,catO])=>{
+      var ents=Object.entries(catO.children).filter(([en])=>!(excl&&/^trading$/i.test(en)));
+      var cv=ents.reduce((a,[,e])=>a+e.total,0); if(cv<=0.05)return;
+      var cn=sc+' ▸ '+cat; add(sc,col); add(cn,col);
+      links.push({source:sc,target:cn,value:rnd(cv),lineStyle:{color:col,opacity:.45}});
+      ents.forEach(([en,e])=>{if(e.total<=0.05)return;add(en,'#9aa6a0');links.push({source:cn,target:en,value:rnd(e.total),lineStyle:{color:col,opacity:.35}});});
+    });});
+  return {nodes,links};
+}
+function buildFlow(){var c=chart('c_flow');if(!c)return;var sk=sankeyFromHierarchy(freight==='excl');
+  c.setOption({backgroundColor:'transparent',animationDuration:700,
+    tooltip:{...TIP,trigger:'item',triggerOn:'mousemove',formatter:p=>p.dataType==='edge'?`${p.data.source} → ${p.data.target}<br><b>${Math.round(p.data.value).toLocaleString()} tCO₂e</b>`:`<b>${p.name}</b>`},
+    series:[{type:'sankey',left:8,right:170,top:10,bottom:10,nodeWidth:14,nodeGap:9,draggable:false,emphasis:{focus:'adjacency'},
+      label:{color:'#3a463f',fontSize:11},lineStyle:{color:'source',opacity:.4,curveness:.5},data:sk.nodes,links:sk.links}]},true);
+  c.resize();
+}
+document.getElementById('freightSeg').addEventListener('click',e=>{var b=e.target.closest('button');if(!b)return;freight=b.dataset.f;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));buildFlow();});
+
+function buildCompare(){var ents=Object.entries(DY().entityScope).map(([k,v])=>({k,v})).sort((a,b)=>b.v.total-a.v.total);
+  var ce=chart('c_ent');
+  if(ce)ce.setOption({backgroundColor:'transparent',animationDuration:600,tooltip:{...TIP,trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>Math.round(v).toLocaleString()+' t'},
+    grid:{left:8,right:64,top:10,bottom:8,containLabel:true},
+    xAxis:{type:'log',name:'tCO₂e (log)',min:1,...AX},
+    yAxis:{type:'category',data:ents.map(e=>e.k).reverse(),axisLine:AX.axisLine,axisLabel:CATLBL},
+    series:[{type:'bar',data:ents.map(e=>Math.max(1,e.v.total)).reverse(),itemStyle:{color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#0e6f57'},{offset:1,color:'#16b67a'}]),borderRadius:[0,5,5,0]},barWidth:'58%',label:{show:true,position:'right',color:'#5f6b65',fontSize:11,formatter:p=>Math.round(p.value).toLocaleString()}}]},true),ce.resize();
+  var cm=chart('c_mix'),order=['Scope 1','Scope 2','Scope 3'];
+  if(cm)cm.setOption({backgroundColor:'transparent',animationDuration:600,tooltip:{...TIP,trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>v.toFixed(1)+'%'},
+    legend:{data:order,textStyle:{color:'#5f6b65'},top:0},grid:{left:8,right:12,top:34,bottom:8,containLabel:true},
+    xAxis:{type:'value',max:100,name:'% of entity',...AX},
+    yAxis:{type:'category',data:ents.map(e=>e.k).reverse(),axisLine:AX.axisLine,axisLabel:CATLBL},
+    series:order.map(s=>({name:s,type:'bar',stack:'x',data:ents.map(e=>{var t=e.v.total||1;return +((e.v[s]||0)/t*100).toFixed(1);}).reverse(),itemStyle:{color:SC[s]}}))},true),cm.resize();
+}
+
+function buildSea(){var c=chart('c_sea'),D=DY();if(!c||!D.shrimp)return;var cs=D.shrimp.countries.slice().sort((a,b)=>b.emissions_tco2e-a.emissions_tco2e);
+  c.setOption({backgroundColor:'transparent',animationDuration:600,tooltip:{...TIP,trigger:'axis',axisPointer:{type:'shadow'},formatter:p=>{var d=cs.find(x=>x.country===p[0].name);return `<b>${d.country}</b><br>${Math.round(d.emissions_tco2e).toLocaleString()} tCO₂e<br>Intensity ${d.combined_ef} kg/kg · ${d.share}% of volume`;}},
+    grid:{left:8,right:70,top:10,bottom:8,containLabel:true},xAxis:{type:'value',name:'tCO₂e',...AX},
+    yAxis:{type:'category',data:cs.map(x=>x.country).reverse(),axisLine:AX.axisLine,axisLabel:CATLBL},
+    series:[{type:'bar',data:cs.map(x=>x.emissions_tco2e).reverse(),itemStyle:{color:new echarts.graphic.LinearGradient(0,0,1,0,[{offset:0,color:'#e88b7f'},{offset:1,color:'#B23A2E'}]),borderRadius:[0,5,5,0]},barWidth:'62%',label:{show:true,position:'right',color:'#5f6b65',fontSize:11,formatter:p=>{var d=cs.find(x=>x.country===p.name);return d.combined_ef+' kg/kg';}}}]},true);
+  c.resize();
+}
+
+const BUILD={breakdown:buildBreakdown,flow:buildFlow,compare:buildCompare,sea:buildSea};
+let curTab='breakdown';
+function activate(t){curTab=t;
+  document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('on'));
+  document.getElementById('v-'+t).classList.add('on');
+  requestAnimationFrame(()=>{if(BUILD[t])BUILD[t]();});
+}
+document.getElementById('tabs').addEventListener('click',e=>{var b=e.target.closest('button');if(b)activate(b.dataset.t);});
+document.getElementById('yearseg').addEventListener('click',e=>{var b=e.target.closest('button');if(!b)return;cur=+b.dataset.y;[...e.currentTarget.children].forEach(x=>x.classList.toggle('on',x===b));refreshHeader();if(BUILD[curTab])BUILD[curTab]();});
+window.addEventListener('resize',()=>{Object.values(charts).forEach(c=>c&&c.resize());});
+refreshHeader();activate('breakdown');
+</script>
+</body>
+</html>

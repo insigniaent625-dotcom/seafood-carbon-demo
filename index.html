@@ -1,0 +1,286 @@
+<!DOCTYPE html><html lang="en"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Velamar Carbon Desk (demo)</title>
+<script src="https://cdn.jsdelivr.net/npm/echarts@5.5.0/dist/echarts.min.js"></script>
+<style>
+:root{--bg:#0b1310;--side:#0c1a14;--ink:#0f1a16;--muted:#5f6b65;--line:#e6eae8;--paper:#fff;--soft:#f5f8f6;--accent:#16b67a;--accent2:#3ad999;--accent-d:#0e8e60;--gold:#e0a32e;--s1:#2f8f7a;--s2:#e0a32e;--s3:#B23A2E;color-scheme:light}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--soft);height:100vh;overflow:hidden}
+.app{display:flex;height:100vh}.app.collapsed .side{margin-left:-256px}.ham{border:0;background:#f0f3f1;width:34px;height:34px;border-radius:8px;font-size:16px;cursor:pointer}.ham:hover{background:#e3e9e6}
+.side{width:248px;background:var(--side);color:#cfe0d8;display:flex;flex-direction:column;flex-shrink:0;transition:margin-left .26s ease}
+.side .lg{display:flex;align-items:center;gap:10px;color:#fff;font-weight:800;font-size:18px;padding:18px 18px 14px}
+.side .lg .mark{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--accent2),var(--accent-d));display:flex;align-items:center;justify-content:center;font-size:15px}
+.org{margin:4px 12px 12px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:9px 11px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;font-size:13px;font-weight:700}
+.org .sub{font-size:10.5px;color:#7f978c;font-weight:600}
+.nav{flex:1;overflow:auto;padding:4px 10px}
+.nav .grp{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:#6f857b;font-weight:800;margin:14px 10px 6px}
+.nav button{display:flex;align-items:center;gap:11px;width:100%;border:0;background:transparent;color:#cfe0d8;font-family:inherit;font-size:14px;font-weight:600;padding:10px 11px;border-radius:9px;cursor:pointer;text-align:left}
+.nav button:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav button.on{background:linear-gradient(90deg,rgba(22,182,122,.22),rgba(22,182,122,.06));color:#fff;box-shadow:inset 2px 0 0 var(--accent2)}
+.nav button .i{width:18px;text-align:center;font-size:15px}
+.side .usr{border-top:1px solid rgba(255,255,255,.08);padding:12px;display:flex;align-items:center;gap:10px}
+.side .usr .av{width:34px;height:34px;border-radius:9px;background:var(--accent);color:#042018;display:flex;align-items:center;justify-content:center;font-weight:800}
+.side .usr .nm{font-size:13px;font-weight:700;color:#fff}.side .usr .rl{font-size:11px;color:#7f978c}
+.side .usr .out{margin-left:auto;color:#9fb3aa;font-size:16px;cursor:pointer;background:0;border:0}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.top{height:58px;background:var(--paper);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;flex-shrink:0}
+.top h1{font-size:17px;font-weight:800}
+.top .r{display:flex;align-items:center;gap:12px}
+.top .btn{background:var(--accent);color:#042018;border:0;font-family:inherit;font-weight:700;font-size:13.5px;padding:9px 15px;border-radius:9px;cursor:pointer}
+.content{flex:1;overflow:auto;position:relative}
+.pane{display:none;padding:24px}.pane.on{display:block;animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1}}
+iframe{width:100%;height:100%;border:0;display:none}iframe.on{display:block}
+.caveat{background:#fdf3df;border:1px solid #f0dca8;border-left:4px solid var(--gold);border-radius:11px;padding:12px 15px;font-size:12.5px;color:#7a5b12;margin-bottom:16px;line-height:1.5}
+.caveat b{color:#5e4400}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px}
+@media(max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:15px 17px}
+.kpi .l{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.kpi .n{font-size:25px;font-weight:800;letter-spacing:-.8px;margin-top:5px}
+.kpi .d{font-size:11.5px;margin-top:4px;font-weight:700}.kpi .d.up{color:var(--accent-d)}.kpi .d.dn{color:#a8332b}.kpi .d.mut{color:var(--muted)}
+.row{display:grid;gap:16px;margin-bottom:16px}
+.row.two{grid-template-columns:1fr 1fr}@media(max-width:980px){.row.two{grid-template-columns:1fr}}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.card h3{font-size:14.5px;font-weight:800;margin-bottom:3px}
+.card .sub{font-size:12px;color:var(--muted);margin-bottom:10px}
+.ec{width:100%;height:280px}
+.prog{height:12px;border-radius:7px;background:#eef2f0;overflow:hidden;display:flex;margin:8px 0 6px}.prog span{height:100%}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;padding:9px 10px;font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:800;border-bottom:1px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right}
+.was{color:var(--muted);font-size:10.5px;margin-left:5px}
+.delta{font-weight:800}.delta.up{color:#a8332b}.delta.dn{color:#1f6b58}.delta.mut{color:var(--muted)}
+.quick{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}@media(max-width:980px){.quick{grid-template-columns:repeat(2,1fr)}}
+.ql{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer;transition:.2s;background:linear-gradient(180deg,#fff,#fcfdfc)}
+.ql:hover{border-color:var(--accent);transform:translateY(-2px)}
+.ql .ic{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#e7f8f0,#d2f0e2);color:var(--accent-d);display:flex;align-items:center;justify-content:center;font-size:16px}
+.ql .t{font-size:13px;font-weight:800}
+.mut{color:var(--muted);font-size:13px}
+.st{font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:20px}
+.st.g{background:#e3f3ee;color:#1f6b58}.st.y{background:#fcf3df;color:#9a6c10}.st.r{background:#fbe6e4;color:#a8332b}
+.invite{display:flex;gap:8px;margin-top:12px}.invite input{flex:1;padding:10px;border:1px solid var(--line);border-radius:9px;font-family:inherit}.invite button{background:var(--ink);color:#fff;border:0;border-radius:9px;padding:0 16px;font-weight:700;cursor:pointer}
+
+.bctl{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px}
+.bctl .f{display:flex;flex-direction:column;gap:4px}
+.bctl label{font-size:10.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:800}
+.bctl select{padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfaf8;font-family:inherit;font-size:13px;font-weight:600;color:var(--ink);cursor:pointer;min-width:150px}
+.bctl select:focus{outline:2px solid var(--accent);border-color:var(--accent)}
+.bnums{display:flex;gap:18px;flex-wrap:wrap;margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
+.bnums .bn{font-size:12px;color:var(--muted)}
+.bnums .bn b{display:block;font-size:18px;color:var(--ink);font-weight:800}
+
+.mw-hero{background:linear-gradient(135deg,rgba(22,182,122,.14),rgba(178,58,46,.10));}
+.mw-eyebrow{font-size:11px;letter-spacing:1.5px;font-weight:800;color:#16b67a;text-transform:uppercase;}
+.mw-hero h2{margin:6px 0 6px;font-size:24px;font-weight:900;color:#0f1a16;}
+.mw-hero p{color:#5f6b65;font-size:14px;max-width:780px;line-height:1.55;margin:0;}
+.mw-stats{display:flex;gap:28px;margin-top:16px;flex-wrap:wrap;}
+.mw-stats div{font-size:11.5px;color:#5f6b65;}
+.mw-stats b{display:block;font-size:22px;font-weight:900;color:#0f1a16;letter-spacing:-.5px;}
+.mw-pillars{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;}
+.pillar{border-top:3px solid #ddd;}
+.pillar.esg{border-top-color:#16b67a;}
+.pillar.sc{border-top-color:#e0553f;}
+.pill-head{display:flex;align-items:center;gap:12px;margin-bottom:4px;}
+.pill-head .pIco{font-size:30px;line-height:1;}
+.pill-head h3{margin:0;font-size:19px;font-weight:900;color:#0f1a16;}
+.pill-sub{font-size:12px;color:#5f6b65;}
+.pill-desc{font-size:13.5px;color:#5f6b65;line-height:1.5;margin:4px 0 14px;}
+.mw-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.mw-tile{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:12px;border:1px solid rgba(0,0,0,.09);background:rgba(0,0,0,.02);cursor:pointer;transition:.15s;font-weight:700;font-size:13px;color:#0f1a16;}
+.mw-tile:hover{transform:translateY(-2px);box-shadow:0 10px 22px -12px rgba(0,0,0,.35);border-color:rgba(0,0,0,.16);}
+.mw-tile .tIco{font-size:18px;}
+.deliv{margin:14px 0 0;padding:12px 0 0;border-top:1px solid rgba(0,0,0,.09);font-size:12px;color:#5f6b65;line-height:1.7;}
+.deliv b{color:#0f1a16;}
+@media(max-width:880px){.mw-pillars{grid-template-columns:1fr}.mw-tiles{grid-template-columns:1fr}}
+
+.tl-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px;}
+.tl-ctrl{margin-left:auto;display:flex;gap:8px;}
+.mwbtn{border:0;border-radius:999px;font-weight:800;font-size:12.5px;cursor:pointer;padding:8px 14px;background:#16b67a;color:#fff;}
+.mwbtn.ghost{background:#fff;border:1px solid #e6eae8;color:#0f1a16;min-width:34px;}
+.tl{position:relative;height:150px;margin:6px 8px 2px;}
+.tl-line{position:absolute;left:12px;right:12px;top:75px;height:4px;background:#e6eae8;border-radius:2px;}
+.tl-fill{position:absolute;left:12px;top:75px;height:4px;width:0;background:linear-gradient(90deg,#16b67a,#e0a32e,#d1583f);border-radius:2px;}
+.tl-node{position:absolute;top:75px;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:#fff;border:2.5px solid #cfd6d2;cursor:pointer;transition:transform .2s,border-color .2s,background .2s;z-index:2;}
+.tl-node:hover{transform:translate(-50%,-50%) scale(1.15);}
+.tl-node.on{width:19px;height:19px;border-color:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.05);}
+.tl-node .lab{position:absolute;left:50%;transform:translateX(-50%);width:104px;text-align:center;font-size:10.5px;font-weight:700;color:#5f6b65;line-height:1.25;opacity:.55;transition:opacity .2s;pointer-events:none;}
+.tl-node.on .lab{opacity:1;}
+.tl-node .mth{display:block;font-size:9px;color:#8a978f;font-weight:800;letter-spacing:.4px;text-transform:uppercase;margin-bottom:2px;}
+.tl-node.up .lab{bottom:20px;} .tl-node.dn .lab{top:20px;}
+.tl-detail{border-top:1px solid #e6eae8;margin-top:10px;padding-top:14px;display:flex;gap:14px;min-height:74px;}
+.tl-dnum{flex:none;width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;}
+.tl-dphase{font-size:11px;letter-spacing:.8px;text-transform:uppercase;font-weight:800;}
+.tl-dtitle{font-size:17px;font-weight:900;margin:1px 0 5px;letter-spacing:-.2px;}
+.tl-ddesc{color:#5f6b65;font-size:13px;line-height:1.5;max-width:820px;}
+.mw-dl{margin-top:12px;font-size:12px;color:#5f6b65;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.mw-dl a{display:inline-flex;align-items:center;gap:6px;font-weight:800;color:#0f1a16;text-decoration:none;background:#f0f3f1;border:1px solid #e6eae8;padding:6px 11px;border-radius:999px;transition:.15s}.mw-dl a:hover{background:#16b67a;color:#fff;border-color:transparent}
+</style></head>
+<body>
+<div class="app">
+ <aside class="side">
+  <div class="lg"><span class="mark">&#9703;</span>Carbon Desk</div>
+  <div class="org"><div><div>Velamar Seafoods</div><div class="sub">Invented company &middot; 5 entities</div></div></div>
+  <div class="nav" id="nav">
+   <div class="grp">Measure</div>
+   <button class="on" data-v="overview" onclick="go('overview')"><span class="i">&#9703;</span>Overview</button>
+   <button data-v="inventory" onclick="go('inventory')"><span class="i">&#9638;</span>GHG Inventory</button>
+   <button data-v="routes" onclick="go('routes')">Route Map</button>
+   <button data-v="explorer" onclick="go('explorer')"><span class="i">&#9651;</span>Explorer</button>
+   <button data-v="lca" onclick="go('lca')">Seafood LCA</button>
+  </div>
+ </aside>
+ <div class="main">
+  <div class="top"><div style="display:flex;align-items:center;gap:10px"><button class="ham" onclick="toggleSide()" title="Toggle sidebar">&#9776;</button><h1 id="title">Overview</h1></div><div class="r" style="font-size:12px;color:#69707c">Demo with an invented company. All names and figures are made up.</div></div>
+  <div class="content">
+   <div class="pane on" id="p-overview">
+    <div class="card" style="margin-bottom:16px">
+     <h3>Custom view &mdash; build your own chart</h3>
+     <div class="sub">Pick an entity, scope and category, then a view. Monthly shows the trend with every number.</div>
+     <div class="bctl">
+      <div class="f"><label>Entity</label><select id="bEnt"></select></div>
+      <div class="f"><label>Scope</label><select id="bScope"></select></div>
+      <div class="f"><label>Category</label><select id="bCat"></select></div>
+      <div class="f"><label>View</label><select id="bView"><option value="month">Monthly trend</option><option value="entity">By entity</option><option value="scope">By scope</option><option value="cat">By category</option></select></div>
+     </div>
+     <div id="bChart" class="ec" style="height:300px"></div>
+     <div id="bNums" class="bnums"></div>
+    </div>
+    <div class="caveat" id="caveat"></div>
+    <div class="kpis" id="ovKpis"></div>
+    <div class="row two">
+     <div class="card"><h3>Emissions by entity &mdash; FY26 by scope</h3><div class="sub">Current-year footprint, Scope 1/2/3 (tCO&#8322;e).</div><div id="ovEntity" class="ec"></div></div>
+     <div class="card"><h3>Year-over-year by entity</h3><div class="sub">FY26 vs FY25 totals &mdash; log scale (FY25 freight was spend-based).</div><div id="ovYoY" class="ec"></div></div>
+    </div>
+    <div class="row two">
+     <div class="card"><h3>By scope &mdash; FY25 vs FY26</h3><div class="sub">Where the footprint sits, both years.</div><div id="ovScope" class="ec"></div></div>
+     <div class="card"><h3>FY26 data collection</h3><div class="sub">How complete this year's data is.</div><div id="ovColl"></div></div>
+    </div>
+    <div class="card" style="margin-bottom:16px"><h3>Entity &times; scope &mdash; FY26 vs FY25</h3><div class="sub">FY26 in bold, FY25 in grey. &Delta; = change in total vs FY25.</div><div id="ovTable" style="overflow:auto"></div></div>
+    <div class="card"><h3>Jump to tools</h3><div class="quick" style="margin-top:10px">
+     <div class="ql" onclick="go('inventory')"><div class="ic">&#9638;</div><div class="t">GHG Inventory</div></div>
+     <div class="ql" onclick="go('routes')"><div class="t">Route Map</div></div>
+     <div class="ql" onclick="go('explorer')"><div class="ic">&#9651;</div><div class="t">Explorer</div></div>
+     <div class="ql" onclick="go('lca')"><div class="t">Seafood LCA</div></div>
+    </div></div>
+   </div>
+   <iframe id="frame" title="tool"></iframe>
+  </div>
+ </div>
+</div>
+
+<script>
+
+var SRC={inventory:'inventory.html',routes:'routes.html',explorer:'explorer.html',lca:'lca.html'};
+var TITLE={overview:'Overview',inventory:'GHG Inventory',routes:'Route & Emissions Map',explorer:'Explorer',lca:'Seafood Life-Cycle Emissions'};
+var INLINE={overview:1};
+var frame=document.getElementById('frame'),loaded={};
+function toggleSide(){document.querySelector('.app').classList.toggle('collapsed');setTimeout(resizeCharts,280);}
+function go(v){document.getElementById('title').textContent=TITLE[v]||'';
+ document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.v===v);});
+ document.querySelectorAll('.pane').forEach(function(p){p.classList.remove('on');});
+ if(INLINE[v]){frame.classList.remove('on');document.getElementById('p-'+v).classList.add('on');if(v==='overview')setTimeout(resizeCharts,60);}
+ else{if(loaded[v]!==SRC[v]){frame.src=SRC[v];loaded[v]=SRC[v];}frame.classList.add('on');}}
+
+var OV={"scopes":["Scope 1","Scope 2","Scope 3"],"entities":[{"entity":"Trading","fy25":{"Scope 1":0,"Scope 2":28.7,"Scope 3":3512.2},"fy26":{"Scope 1":0,"Scope 2":24.3,"Scope 3":2297.9},"t25":3540.9,"t26":2322.2},{"entity":"Delta Plant","fy25":{"Scope 1":1112.9,"Scope 2":2774.6,"Scope 3":1366.0},"fy26":{"Scope 1":918.5,"Scope 2":2411.2,"Scope 3":1045.1},"t25":5253.6,"t26":4374.8},{"entity":"Delta Office","fy25":{"Scope 1":0,"Scope 2":67.5,"Scope 3":0},"fy26":{"Scope 1":0,"Scope 2":56.2,"Scope 3":0},"t25":67.5,"t26":56.2},{"entity":"Nordhaven","fy25":{"Scope 1":133.8,"Scope 2":348.3,"Scope 3":364.1},"fy26":{"Scope 1":124.3,"Scope 2":299.6,"Scope 3":266.8},"t25":846.2,"t26":690.7},{"entity":"Head Office","fy25":{"Scope 1":0,"Scope 2":95.9,"Scope 3":160.0},"fy26":{"Scope 1":0,"Scope 2":85.3,"Scope 3":139.6},"t25":256.0,"t26":224.9}],"groupFY25":9964.1,"groupFY26":7668.7,"scopeTotals":{"FY25":{"Scope 1":1246.8,"Scope 2":3315.0,"Scope 3":5402.3},"FY26":{"Scope 1":1042.8,"Scope 2":2876.6,"Scope 3":3749.4}},"fy26_status":{"Verified":133,"Review Pending":10,"Submission Pending":46}};
+var LI=[{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":212.38},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":5.1},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":31.81},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":8.44},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":2.21},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"APR","v":24.23},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"APR","v":8.06},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"APR","v":5.43},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"APR","v":3.51},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"APR","v":3.9},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"APR","v":28.91},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"APR","v":33.98},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"APR","v":6.36},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"APR","v":13.2},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":229.69},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":6.65},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":33.41},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":9.5},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":2.76},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"MAY","v":23.68},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"MAY","v":8.4},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"MAY","v":5.7},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"MAY","v":4.21},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"MAY","v":4.08},{"e":"Delta Plant","s":"Scope 1","c":"Refrigerants","m":"MAY","v":189.12},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"MAY","v":30.87},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"MAY","v":36.75},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"MAY","v":6.68},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"MAY","v":13.62},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":299.79},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":6.14},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":34.65},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":9.24},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":2.88},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUN","v":28.01},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUN","v":8.43},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"JUN","v":7.33},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"JUN","v":4.5},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"JUN","v":4.05},{"e":"Nordhaven","s":"Scope 1","c":"Refrigerants","m":"JUN","v":27.54},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"JUN","v":34.3},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUN","v":47.97},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUN","v":6.93},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"JUN","v":17.16},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":296.15},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":6.93},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":36.0},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":10.21},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":3.04},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUL","v":32.6},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUL","v":8.96},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"JUL","v":6.51},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"JUL","v":4.47},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"JUL","v":4.75},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"JUL","v":32.53},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUL","v":47.38},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUL","v":7.2},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"JUL","v":17.2},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":320.15},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":6.75},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":35.89},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":10.66},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":2.91},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"AUG","v":29.29},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"AUG","v":9.82},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"AUG","v":7.74},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"AUG","v":4.86},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"AUG","v":5.17},{"e":"Delta Plant","s":"Scope 1","c":"Refrigerants","m":"AUG","v":160.75},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"AUG","v":35.73},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"AUG","v":51.22},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"AUG","v":7.18},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"AUG","v":17.32},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":282.2},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":6.59},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":35.53},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":10.46},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":3.05},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"SEP","v":32.79},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"SEP","v":8.68},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"SEP","v":7.37},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"SEP","v":4.62},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"SEP","v":4.81},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"SEP","v":36.62},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"SEP","v":45.15},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"SEP","v":7.11},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"SEP","v":17.05},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":274.44},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":6.39},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":33.63},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":10.24},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":2.79},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"OCT","v":26.75},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"OCT","v":8.72},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"OCT","v":6.68},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"OCT","v":4.32},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"OCT","v":4.35},{"e":"Nordhaven","s":"Scope 1","c":"Refrigerants","m":"OCT","v":19.89},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"OCT","v":35.08},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"OCT","v":43.91},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"OCT","v":6.73},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"OCT","v":15.42},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":259.68},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":6.44},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":28.98},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":7.96},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":2.41},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"NOV","v":26.23},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"NOV","v":7.68},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"NOV","v":6.53},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"NOV","v":3.9},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"NOV","v":3.96},{"e":"Delta Plant","s":"Scope 1","c":"Refrigerants","m":"NOV","v":184.39},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"NOV","v":30.0},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"NOV","v":41.55},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"NOV","v":5.8},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"NOV","v":15.61},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":236.73},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":5.17},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":29.71},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":8.56},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":2.26},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"DEC","v":25.61},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"DEC","v":7.94},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"DEC","v":5.04},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"DEC","v":3.8},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"DEC","v":3.58},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"DEC","v":27.21},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"DEC","v":37.88},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"DEC","v":5.94},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"DEC","v":13.02},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":368.11},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":773.95},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":364.41},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":46.74},{"e":"Trading","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":675.73},{"e":"Trading","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":68.97},{"e":"Delta Plant","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":84.02},{"e":"Delta Plant","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":198.59},{"e":"Delta Plant","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":85.41},{"e":"Nordhaven","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":68.41},{"e":"Nordhaven","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":24.69},{"e":"Nordhaven","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":113.81}];
+var MO=['APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC','JAN','FEB','MAR','ANN'];
+var LI25=[{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":225.76},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":4.9},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":28.66},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":7.16},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"APR","v":2.31},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"APR","v":21.2},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"APR","v":6.53},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"APR","v":4.93},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"APR","v":3.25},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"APR","v":3.6},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"APR","v":22.83},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"APR","v":36.12},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"APR","v":5.73},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"APR","v":11.4},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":239.89},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":5.44},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":31.29},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":7.73},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"MAY","v":2.25},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"MAY","v":24.34},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"MAY","v":7.36},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"MAY","v":5.68},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"MAY","v":3.17},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"MAY","v":3.46},{"e":"Delta Plant","s":"Scope 1","c":"Refrigerants","m":"MAY","v":170.21},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"MAY","v":25.11},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"MAY","v":38.38},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"MAY","v":6.26},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"MAY","v":13.54},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":256.79},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":6.58},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":30.37},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":9.44},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"JUN","v":2.62},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUN","v":23.47},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUN","v":8.15},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"JUN","v":6.42},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"JUN","v":3.68},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"JUN","v":4.18},{"e":"Nordhaven","s":"Scope 1","c":"Refrigerants","m":"JUN","v":21.42},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"JUN","v":32.49},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUN","v":41.09},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUN","v":6.07},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"JUN","v":13.14},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":249.61},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":5.95},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":35.15},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":9.28},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"JUL","v":2.82},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUL","v":29.92},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JUL","v":9.26},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"JUL","v":6.01},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"JUL","v":3.65},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"JUL","v":3.83},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"JUL","v":34.97},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUL","v":39.94},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JUL","v":7.03},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"JUL","v":16.12},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":274.44},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":6.41},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":31.64},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":9.05},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"AUG","v":2.86},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"AUG","v":26.27},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"AUG","v":9.06},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"AUG","v":6.24},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"AUG","v":4.05},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"AUG","v":4.61},{"e":"Delta Plant","s":"Scope 1","c":"Refrigerants","m":"AUG","v":212.76},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"AUG","v":34.77},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"AUG","v":43.91},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"AUG","v":6.33},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"AUG","v":14.51},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":246.04},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":6.57},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":33.94},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":8.56},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"SEP","v":3.03},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"SEP","v":27.78},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"SEP","v":7.99},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"SEP","v":5.93},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"SEP","v":4.14},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"SEP","v":4.14},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"SEP","v":30.22},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"SEP","v":39.37},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"SEP","v":6.79},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"SEP","v":15.67},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":262.15},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":6.54},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":33.85},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":8.16},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"OCT","v":2.69},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"OCT","v":27.84},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"OCT","v":8.78},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"OCT","v":5.87},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"OCT","v":3.48},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"OCT","v":4.32},{"e":"Nordhaven","s":"Scope 1","c":"Refrigerants","m":"OCT","v":16.83},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"OCT","v":30.31},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"OCT","v":41.94},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"OCT","v":6.77},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"OCT","v":14.19},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":241.37},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":5.18},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":26.67},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":8.56},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"NOV","v":2.15},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"NOV","v":25.16},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"NOV","v":7.68},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"NOV","v":5.91},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"NOV","v":3.44},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"NOV","v":3.33},{"e":"Delta Plant","s":"Scope 1","c":"Refrigerants","m":"NOV","v":89.83},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"NOV","v":25.88},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"NOV","v":38.62},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"NOV","v":5.33},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"NOV","v":13.36},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":219.71},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":5.21},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":25.07},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":7.66},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"DEC","v":2.27},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"DEC","v":22.78},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"DEC","v":7.38},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"DEC","v":5.23},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"DEC","v":3.25},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"DEC","v":3.14},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"DEC","v":22.9},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"DEC","v":35.15},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"DEC","v":5.01},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"DEC","v":12.93},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"JAN","v":193.21},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"JAN","v":4.84},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"JAN","v":23.04},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"JAN","v":7.22},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"JAN","v":1.99},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JAN","v":19.16},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"JAN","v":5.77},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"JAN","v":4.31},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"JAN","v":3.09},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"JAN","v":2.77},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"JAN","v":25.32},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JAN","v":30.91},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"JAN","v":4.61},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"JAN","v":12.07},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"FEB","v":170.78},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"FEB","v":4.96},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"FEB","v":23.59},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"FEB","v":6.24},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"FEB","v":1.88},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"FEB","v":18.17},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"FEB","v":6.46},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"FEB","v":4.24},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"FEB","v":2.68},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"FEB","v":3.23},{"e":"Delta Plant","s":"Scope 1","c":"Refrigerants","m":"FEB","v":198.58},{"e":"Nordhaven","s":"Scope 1","c":"Refrigerants","m":"FEB","v":10.71},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"FEB","v":23.05},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"FEB","v":27.32},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"FEB","v":4.72},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"FEB","v":11.33},{"e":"Delta Plant","s":"Scope 2","c":"Purchased Electricity","m":"MAR","v":194.86},{"e":"Delta Office","s":"Scope 2","c":"Purchased Electricity","m":"MAR","v":4.9},{"e":"Nordhaven","s":"Scope 2","c":"Purchased Electricity","m":"MAR","v":25.03},{"e":"Head Office","s":"Scope 2","c":"Purchased Electricity","m":"MAR","v":6.85},{"e":"Trading","s":"Scope 2","c":"Purchased Electricity","m":"MAR","v":1.85},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"MAR","v":19.04},{"e":"Delta Plant","s":"Scope 1","c":"Stationary Combustion","m":"MAR","v":6.43},{"e":"Delta Plant","s":"Scope 1","c":"Mobile Combustion","m":"MAR","v":4.82},{"e":"Nordhaven","s":"Scope 1","c":"Stationary Combustion","m":"MAR","v":3.13},{"e":"Nordhaven","s":"Scope 1","c":"Mobile Combustion","m":"MAR","v":3.27},{"e":"Delta Plant","s":"Scope 3","c":"Cat 5 - Waste Generated in Operations","m":"MAR","v":24.28},{"e":"Delta Plant","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"MAR","v":31.18},{"e":"Nordhaven","s":"Scope 3","c":"Cat 3 - Fuel and Energy Related Activities","m":"MAR","v":5.01},{"e":"Head Office","s":"Scope 3","c":"Cat 6 - Business Travel","m":"MAR","v":11.79},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":637.84},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":1254.3},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":540.61},{"e":"Trading","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":63.26},{"e":"Trading","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":906.38},{"e":"Trading","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":109.82},{"e":"Delta Plant","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":120.19},{"e":"Delta Plant","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":340.15},{"e":"Delta Plant","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":129.61},{"e":"Nordhaven","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":90.77},{"e":"Nordhaven","s":"Scope 3","c":"Cat 4 - Upstream Transportation & Distribution","m":"ANN","v":42.88},{"e":"Nordhaven","s":"Scope 3","c":"Cat 9 - Downstream Transportation & Distribution","m":"ANN","v":160.76}];
+
+function fillSel(id,opts,all){var s=document.getElementById(id);s.innerHTML='<option value="__all">'+all+'</option>'+opts.map(function(o){return '<option>'+o+'</option>';}).join('');s.addEventListener('change',buildCustom);}
+function bcats(){var sc=document.getElementById('bScope').value;var cs=LI.filter(function(x){return sc==='__all'||x.s===sc;}).map(function(x){return x.c;});return Array.from(new Set(cs)).sort();}
+function initBuilder(){
+ fillSel('bEnt',Array.from(new Set(LI.map(function(x){return x.e;}))).sort(),'All entities');
+ fillSel('bScope',['Scope 1','Scope 2','Scope 3'],'All scopes');
+ fillSel('bCat',bcats(),'All categories');
+ document.getElementById('bView').value='month';document.getElementById('bView').addEventListener('change',buildCustom);
+ document.getElementById('bScope').addEventListener('change',function(){fillSel('bCat',bcats(),'All categories');buildCustom();});
+ buildCustom();
+}
+function agg(arr,key,filt){var g={};arr.filter(filt).forEach(function(x){g[x[key]]=(g[x[key]]||0)+x.v;});return g;}
+function buildCustom(){
+ var e=document.getElementById('bEnt').value,sc=document.getElementById('bScope').value,c=document.getElementById('bCat').value,view=document.getElementById('bView').value||'month';
+ function flt(x){return (e==='__all'||x.e===e)&&(sc==='__all'||x.s===sc)&&(c==='__all'||x.c===c);}
+ var F=LI.filter(flt),F25=LI25.filter(flt);
+ var t26=F.reduce(function(a,x){return a+x.v;},0),t25=F25.reduce(function(a,x){return a+x.v;},0);
+ var ch=ec('bChart');if(!ch)return;
+ var labels,d26,d25,horiz;
+ if(view==='month'){horiz=false;labels=MO;var m26={},m25={};MO.forEach(function(m){m26[m]=0;m25[m]=0;});
+   F.forEach(function(x){if(m26[x.m]!=null)m26[x.m]+=x.v;});F25.forEach(function(x){if(m25[x.m]!=null)m25[x.m]+=x.v;});
+   d26=MO.map(function(m){return +m26[m].toFixed(2);});d25=MO.map(function(m){return +m25[m].toFixed(2);});}
+ else{horiz=true;var key=view==='entity'?'e':(view==='scope'?'s':'c');
+   var g26=agg(LI,key,flt),g25=agg(LI25,key,flt);
+   var ks=Array.from(new Set(Object.keys(g26).concat(Object.keys(g25))));ks.sort(function(x,y){return (g26[y]||0)-(g26[x]||0);});
+   d26=ks.map(function(k){return +((g26[k]||0)).toFixed(2);});d25=ks.map(function(k){return +((g25[k]||0)).toFixed(2);});
+   labels=ks.map(function(k){return k.replace(/^Cat \d+ - /,'');});}
+ var lbl={show:true,position:horiz?'right':'top',fontSize:9,color:'#5b6b63',formatter:function(p){return p.value?fmt(p.value):'';}};
+ ch.setOption({textStyle:{fontFamily:FONT},
+  tooltip:Object.assign({trigger:'axis',axisPointer:{type:'shadow'},formatter:function(ps){var s='<b>'+ps[0].axisValue+'</b>';ps.forEach(function(p){if(p.value)s+='<br>'+p.marker+p.seriesName+': '+fmt(p.value)+' tCO₂e';});return s;}},TT),
+  legend:{bottom:0,itemWidth:10,itemHeight:10,textStyle:{fontSize:11}},
+  grid:{left:2,right:26,top:12,bottom:34,containLabel:true},
+  xAxis:horiz?{type:'value',axisLine:{show:false},splitLine:{lineStyle:{color:'#eef2f0'}},axisLabel:{fontSize:10,color:'#69707c',formatter:fmt}}:{type:'category',data:labels,axisTick:{show:false},axisLabel:{fontSize:10,color:'#69707c'}},
+  yAxis:horiz?{type:'category',data:labels,inverse:true,axisLine:{show:false},axisTick:{show:false},axisLabel:{fontSize:11,color:'#13171f'}}:{type:'value',axisLine:{show:false},splitLine:{lineStyle:{color:'#eef2f0'}},axisLabel:{fontSize:10,color:'#69707c',formatter:fmt}},
+  series:[{name:'FY25',type:'bar',data:d25,itemStyle:{color:'#b9c2bd',borderRadius:horiz?[0,3,3,0]:[3,3,0,0]},label:lbl},
+          {name:'FY26',type:'bar',data:d26,itemStyle:{color:'#16b67a',borderRadius:horiz?[0,3,3,0]:[3,3,0,0]},label:lbl}]},true);
+ var sel=(e==='__all'?'All entities':e)+' · '+(sc==='__all'?'All scopes':sc)+(c==='__all'?'':' · '+c.replace(/^Cat \d+ - /,''));
+ var dp=t25?((t26-t25)/t25*100):null;
+ var dH=dp==null?'<b style="color:#5f6b65">'+(t26?'new':'—')+'</b>':'<b style="color:'+(dp>0?'#a8332b':'#1f6b58')+'">'+(dp>0?'▲':'▼')+' '+Math.abs(dp).toFixed(0)+'%</b>';
+ document.getElementById('bNums').innerHTML='<div class="bn">Selection<b>'+sel+'</b></div><div class="bn">FY26<b>'+fmt(t26)+' tCO₂e</b></div><div class="bn">FY25<b>'+fmt(t25)+' tCO₂e</b></div><div class="bn">Δ vs FY25'+dH+'</div>'+(view==='month'?'<div class="bn">Peak month (FY26)<b>'+(MO[d26.indexOf(Math.max.apply(null,d26))]||'—')+'</b></div>':'');
+ setTimeout(resizeCharts,30);
+}
+var fmt=function(n){return Math.round(n).toLocaleString('en-US');};
+var SCLR={'Scope 1':'#2f8f7a','Scope 2':'#e0a32e','Scope 3':'#B23A2E'};
+var charts={};
+function ec(id){if(charts[id])return charts[id];var el=document.getElementById(id);if(!el||typeof echarts==='undefined')return null;charts[id]=echarts.init(el);return charts[id];}
+function resizeCharts(){Object.values(charts).forEach(function(c){c&&c.resize();});}
+var FONT='-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif';
+var TT={backgroundColor:'#fff',borderColor:'#e6eae8',borderWidth:1,textStyle:{color:'#0f1a16',fontFamily:FONT,fontSize:12},extraCssText:'box-shadow:0 8px 26px rgba(20,30,20,.12);border-radius:10px;'};
+
+function renderOverview(){
+ var g25=OV.groupFY25,g26=OV.groupFY26;
+ document.getElementById('caveat').innerHTML='<b>Read year-over-year with care.</b> FY26 is still being collected ('+OV.fy26_status.Verified+' sources verified, '+(OV.fy26_status['Submission Pending']+OV.fy26_status['Review Pending'])+' pending), and freight now uses the GLEC distance method vs FY25’s spend-based estimate — so most of the apparent drop is methodology, not a real reduction. Totals below are like-for-like only where the method matches.';
+ document.getElementById('ovKpis').innerHTML=
+  '<div class="kpi"><div class="l">FY25 baseline</div><div class="n">'+fmt(g25)+'<span style="font-size:12px;color:#69707c"> t</span></div><div class="d mut">verified · full year</div></div>'+
+  '<div class="kpi"><div class="l">FY26 so far</div><div class="n">'+fmt(g26)+'<span style="font-size:12px;color:#69707c"> t</span></div><div class="d mut">in collection</div></div>'+
+  '<div class="kpi"><div class="l">Scope 3 share (FY26)</div><div class="n">'+(OV.scopeTotals.FY26['Scope 3']/g26*100).toFixed(1)+'%</div><div class="d mut">value chain dominates</div></div>'+
+  '<div class="kpi"><div class="l">Entities reporting</div><div class="n">'+OV.entities.filter(function(r){return r.t26>0;}).length+' / '+OV.entities.length+'</div><div class="d mut">FY26</div></div>';
+ var ents=OV.entities.filter(function(r){return r.t26>0;});
+ var c1=ec('ovEntity');
+ if(c1)c1.setOption({textStyle:{fontFamily:FONT},tooltip:Object.assign({trigger:'axis',axisPointer:{type:'shadow'}},TT),legend:{bottom:0,itemWidth:10,itemHeight:10,textStyle:{fontSize:11}},grid:{left:2,right:14,top:8,bottom:38,containLabel:true},
+  xAxis:{type:'category',data:ents.map(function(r){return r.entity;}),axisLabel:{fontSize:10,color:'#69707c',interval:0,rotate:18},axisTick:{show:false}},
+  yAxis:{type:'value',axisLine:{show:false},splitLine:{lineStyle:{color:'#eef2f0'}},axisLabel:{fontSize:10,color:'#69707c',formatter:fmt}},
+  series:OV.scopes.map(function(s){return {name:s,type:'bar',stack:'x',data:ents.map(function(r){return +r.fy26[s].toFixed(1);}),itemStyle:{color:SCLR[s]}};})},true);
+ var c2=ec('ovYoY');
+ if(c2){var ey=OV.entities;
+  c2.setOption({textStyle:{fontFamily:FONT},tooltip:Object.assign({trigger:'axis',axisPointer:{type:'shadow'},formatter:function(ps){var s='<b>'+ps[0].axisValue+'</b>';ps.forEach(function(p){s+='<br>'+p.marker+p.seriesName+': '+fmt(p.value)+' t';});return s;}},TT),legend:{bottom:0,itemWidth:10,itemHeight:10,textStyle:{fontSize:11}},grid:{left:2,right:14,top:8,bottom:38,containLabel:true},
+  xAxis:{type:'category',data:ey.map(function(r){return r.entity;}),axisLabel:{fontSize:10,color:'#69707c',interval:0,rotate:18},axisTick:{show:false}},
+  yAxis:{type:'log',axisLine:{show:false},splitLine:{lineStyle:{color:'#eef2f0'}},axisLabel:{fontSize:10,color:'#69707c',formatter:fmt}},
+  series:[{name:'FY25',type:'bar',data:ey.map(function(r){return r.t25||null;}),itemStyle:{color:'#b9c2bd',borderRadius:[3,3,0,0]}},
+          {name:'FY26',type:'bar',data:ey.map(function(r){return r.t26||null;}),itemStyle:{color:'#16b67a',borderRadius:[3,3,0,0]}}]},true);}
+ var c3=ec('ovScope');
+ if(c3)c3.setOption({textStyle:{fontFamily:FONT},tooltip:Object.assign({trigger:'axis',axisPointer:{type:'shadow'},formatter:function(ps){var s='<b>'+ps[0].axisValue+'</b>';ps.forEach(function(p){s+='<br>'+p.marker+p.seriesName+': '+fmt(p.value)+' t';});return s;}},TT),legend:{bottom:0,itemWidth:10,itemHeight:10,textStyle:{fontSize:11}},grid:{left:2,right:14,top:8,bottom:38,containLabel:true},
+  xAxis:{type:'category',data:OV.scopes,axisLabel:{fontSize:11,color:'#69707c'},axisTick:{show:false}},
+  yAxis:{type:'log',axisLine:{show:false},splitLine:{lineStyle:{color:'#eef2f0'}},axisLabel:{fontSize:10,color:'#69707c',formatter:fmt}},
+  series:[{name:'FY25',type:'bar',data:OV.scopes.map(function(s){return OV.scopeTotals.FY25[s]||null;}),itemStyle:{color:'#b9c2bd',borderRadius:[3,3,0,0]}},
+          {name:'FY26',type:'bar',data:OV.scopes.map(function(s){return OV.scopeTotals.FY26[s]||null;}),itemStyle:{color:'#16b67a',borderRadius:[3,3,0,0]}}]},true);
+ var v=OV.fy26_status.Verified,rv=OV.fy26_status['Review Pending'],sp=OV.fy26_status['Submission Pending'],tot=v+rv+sp;
+ document.getElementById('ovColl').innerHTML='<div class="prog"><span style="width:'+(v/tot*100)+'%;background:#2f8f7a"></span><span style="width:'+(rv/tot*100)+'%;background:#e0a32e"></span><span style="width:'+(sp/tot*100)+'%;background:#c0413a"></span></div>'+
+  '<div class="mut" style="font-size:12px">'+v+' verified · '+rv+' in review · '+sp+' pending — of '+tot+' source items</div>'+
+  '<div style="margin-top:14px;font-size:13px;line-height:1.7"><b>'+(v/tot*100).toFixed(0)+'%</b> of FY26 sources collected. Until the rest land, treat FY26 totals as a partial run-rate, not a full-year figure.</div>';
+ function dcell(a,b){return fmt(b)+(a?'<span class="was">('+fmt(a)+')</span>':(b?'<span class="was">(new)</span>':''));}
+ var rowsH=OV.entities.map(function(r){
+   var d;
+   if(!r.t26)d='<span class="delta mut">pending</span>';
+   else if(!r.t25)d='<span class="delta mut">new</span>';
+   else {var pct=(r.t26-r.t25)/r.t25*100;d='<span class="delta '+(pct>0?'up':'dn')+'">'+(pct>0?'▲':'▼')+' '+Math.abs(pct).toFixed(0)+'%</span>';}
+   return '<tr><td><b>'+r.entity+'</b></td>'+OV.scopes.map(function(s){return '<td class="n">'+dcell(r.fy25[s],r.fy26[s])+'</td>';}).join('')+'<td class="n"><b>'+fmt(r.t26)+'</b><span class="was">('+fmt(r.t25)+')</span></td><td class="n">'+d+'</td></tr>';
+ }).join('');
+ document.getElementById('ovTable').innerHTML='<table><thead><tr><th>Entity</th><th class="n">Scope 1</th><th class="n">Scope 2</th><th class="n">Scope 3</th><th class="n">Total</th><th class="n">Δ vs FY25</th></tr></thead><tbody>'+rowsH+'</tbody></table>';
+ setTimeout(resizeCharts,40);
+}
+window.addEventListener('resize',resizeCharts);
+window.addEventListener('load',function(){setTimeout(function(){renderOverview();initBuilder();},150);});
+
+
+</script>
+</body></html>
